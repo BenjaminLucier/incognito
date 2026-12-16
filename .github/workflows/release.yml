@@ -1,0 +1,256 @@
+name: Release
+
+# release-plz on every push to main (see CONTRIBUTING.md):
+#
+# - `release-pr` opens or updates the release PR: the version bump in Cargo.toml and Cargo.lock, and
+#   the CHANGELOG.md sections. Both crates share the workspace version and are released together.
+# - `release` does nothing until that PR is merged. Then it publishes the crates to crates.io, tags
+#   them and creates their GitHub releases. The CLI's release is a draft: the binaries build into
+#   it, it is published once they are all up, and the Homebrew tap is updated last.
+#
+# `workflow_dispatch` builds the binaries for an existing tag without releasing: it is the
+# bootstrap path for a version published by hand before its trusted publisher existed, and a way to
+# rebuild the archives of a draft release.
+#
+# Everything runs in this one workflow: a tag or release created with GITHUB_TOKEN doesn't trigger
+# other workflows.
+#
+# The crates.io trusted publisher names this file and the `release` environment, which only deploys
+# from main.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to build binaries for
+        required: true
+        type: string
+      version:
+        description: Version of that tag, without a leading v
+        required: true
+        type: string
+
+permissions: {}
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  # Uses RELEASE_TOKEN (a fine-grained PAT or GitHub App token) instead of GITHUB_TOKEN so that CI
+  # runs on the PR it opens.
+  release-pr:
+    name: Release PR
+    runs-on: ubuntu-latest
+    if: github.repository_owner == 'BenjaminLucier' && github.event_name == 'push'
+    permissions:
+      contents: write
+      pull-requests: write
+    concurrency:
+      group: release-plz-pr-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: stable
+      - uses: release-plz/action@9e6a522cd311cdbedafbbb111a9aa82d2f97f90b # v0.5.149
+        with:
+          command: release-pr
+        env:
+          GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+
+  # Publishes versions that aren't on crates.io yet, with trusted publishing (no stored registry
+  # token), tags them and creates their GitHub releases.
+  release:
+    name: Release
+    runs-on: ubuntu-latest
+    if: github.repository_owner == 'BenjaminLucier' && github.event_name == 'push'
+    environment: release
+    permissions:
+      contents: write
+      id-token: write
+      pull-requests: read
+    concurrency:
+      group: release-plz-${{ github.ref }}
+      cancel-in-progress: false
+    outputs:
+      created: ${{ steps.release-plz.outputs.releases_created }}
+      tag: ${{ steps.read.outputs.tag }}
+      version: ${{ steps.read.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: stable
+      - uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+        id: auth
+      - uses: release-plz/action@9e6a522cd311cdbedafbbb111a9aa82d2f97f90b # v0.5.149
+        id: release-plz
+        with:
+          command: release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+      - name: Read the release
+        id: read
+        if: steps.release-plz.outputs.releases_created == 'true'
+        env:
+          RELEASES: ${{ steps.release-plz.outputs.releases }}
+        run: |
+          # The CLI's release carries the binaries; the library's release has no assets.
+          tag=$(jq -r '.[] | select(.package_name == "incognito-cli") | .tag' <<<"$RELEASES" | head -1)
+          version=$(jq -r '.[] | select(.package_name == "incognito-cli") | .version' <<<"$RELEASES" | head -1)
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      # A draft release doesn't create its tag, and the uploads need one. release-plz pushes the tag
+      # itself; this only covers it if it didn't.
+      - name: Make sure the tag exists
+        if: steps.release-plz.outputs.releases_created == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.read.outputs.tag }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --silent 2>/dev/null; then
+            echo "Tag $TAG exists"
+          else
+            echo "::warning::release-plz did not push $TAG; creating it at $GITHUB_SHA"
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA"
+          fi
+
+  build:
+    name: Build ${{ matrix.target }}
+    needs: release
+    if: ${{ always() && (needs.release.outputs.created == 'true' || github.event_name == 'workflow_dispatch') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: aarch64-apple-darwin
+            os: macos-latest
+          - target: x86_64-apple-darwin
+            os: macos-latest
+          # Native runners for each architecture, so no cross toolchain is needed; Rust bundles
+          # musl, making the binaries fully static.
+          - target: x86_64-unknown-linux-musl
+            os: ubuntu-latest
+          - target: aarch64-unknown-linux-musl
+            os: ubuntu-24.04-arm
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      TAG: ${{ needs.release.outputs.tag || inputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release.outputs.tag || inputs.tag }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: stable
+      - uses: taiki-e/upload-rust-binary-action@f0d45ae91ee7b8ee928de7a9d04d893a08bcbec6 # v1.30.2
+        id: upload
+        with:
+          bin: incognito
+          package: incognito-cli
+          target: ${{ matrix.target }}
+          # The workflow runs on a push to main, so name the release's tag.
+          ref: refs/tags/${{ needs.release.outputs.tag || inputs.tag }}
+          archive: $bin-$target
+          include: LICENSE-APACHE,LICENSE-MIT,README.md
+          checksum: sha256
+          profile: dist
+          build-tool: cargo
+          locked: true
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: ${{ steps.upload.outputs.tar }}
+
+  publish-release:
+    name: Publish release
+    needs: [release, build]
+    if: ${{ always() && needs.build.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.release.outputs.tag || inputs.tag }}
+        run: gh release edit "$TAG" --draft=false --repo "$GITHUB_REPOSITORY"
+
+  homebrew:
+    name: Update Homebrew tap
+    needs: [release, publish-release]
+    if: ${{ always() && needs.publish-release.result == 'success' && !contains(needs.release.outputs.version || inputs.version, '-') }}
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release.outputs.tag || inputs.tag }}
+          persist-credentials: false
+      - name: Write the formula
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.release.outputs.tag || inputs.tag }}
+          VERSION: ${{ needs.release.outputs.version || inputs.version }}
+        run: |
+          mkdir checksums
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.sha256' --dir checksums
+          .github/scripts/homebrew-formula.sh "$VERSION" checksums > incognito.rb
+          cat incognito.rb
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: BenjaminLucier/homebrew-tap
+          path: tap
+          ssh-key: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
+          persist-credentials: true # zizmor: ignore[artipacked] the next step pushes; nothing is uploaded
+      - name: Commit and push
+        env:
+          VERSION: ${{ needs.release.outputs.version || inputs.version }}
+        working-directory: tap
+        run: |
+          mkdir -p Formula
+          mv ../incognito.rb Formula/incognito.rb
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Formula/incognito.rb
+          if git diff --cached --quiet; then
+            echo "Formula already up to date"
+            exit 0
+          fi
+          git commit -m "incognito $VERSION"
+          git push
+
+  # Install the published release the way users do, and run it.
+  smoke-test:
+    name: Install (Homebrew ${{ matrix.os }})
+    needs: [release, homebrew]
+    if: ${{ always() && needs.homebrew.result == 'success' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    permissions: {}
+    steps:
+      - env:
+          VERSION: ${{ needs.release.outputs.version || inputs.version }}
+        run: |
+          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv 2>/dev/null || brew shellenv)"
+          brew install BenjaminLucier/tap/incognito
+          incognito --version | grep -F "$VERSION"

@@ -1,0 +1,201 @@
+//! Detection: what the built-in detectors find, and how the engine resolves findings.
+
+use incognito::{CreditCard, Detector, EmailAddress, EntityType, Finding};
+
+#[test]
+fn finds_an_email_address_with_its_span() {
+    let text = "Write to jane.doe+alerts@example.co.uk or jane@example.com.";
+    let findings = EmailAddress::new().detect(text);
+    assert_eq!(findings.len(), 2);
+    assert_eq!(findings[0].span.text(text), "jane.doe+alerts@example.co.uk");
+    assert_eq!(findings[1].span.text(text), "jane@example.com");
+    assert_eq!(findings[0].entity, EntityType::EMAIL_ADDRESS);
+    assert_eq!(findings[0].detector, "email_address");
+    assert_eq!(findings[0].score, 1.0);
+}
+
+#[test]
+fn does_not_find_things_that_are_not_email_addresses() {
+    let text = "not-an-email@ @example.com user@localhost a@b.c @example.co.uk";
+    assert_eq!(EmailAddress::new().detect(text), Vec::<Finding>::new());
+}
+
+#[test]
+fn finds_a_card_number_formatted_with_spaces_or_hyphens() {
+    for card in [
+        "4111 1111 1111 1111",
+        "4111-1111-1111-1111",
+        "378282246310005",
+    ] {
+        let text = format!("Card {card}.");
+        let findings = CreditCard::new().detect(&text);
+        assert_eq!(findings.len(), 1, "{card}");
+        assert_eq!(findings[0].span.text(&text), card);
+        assert_eq!(findings[0].entity, EntityType::CREDIT_CARD);
+        assert_eq!(findings[0].detector, "credit_card");
+    }
+}
+
+#[test]
+fn does_not_find_numbers_that_fail_the_card_checks() {
+    for text in [
+        "4111 1111 1111 1112",            // bad Luhn
+        "4111 1111 1111",                 // too short
+        "0000 0000 0000 0000",            // not a real prefix, one digit repeated
+        "order 1234 5678 9012 3456 7890", // 20 digits
+    ] {
+        let findings = CreditCard::new().detect(text);
+        assert_eq!(findings, Vec::<Finding>::new(), "{text}");
+    }
+}
+
+#[test]
+fn does_not_find_a_card_number_inside_a_word() {
+    assert_eq!(
+        CreditCard::new().detect("x4111111111111111"),
+        Vec::<Finding>::new()
+    );
+    assert_eq!(
+        CreditCard::new().detect("4111111111111111x"),
+        Vec::<Finding>::new()
+    );
+}
+
+#[test]
+fn findings_are_sorted_and_never_overlap() {
+    let engine = incognito::Engine::new();
+    let text = "jane@example.com then 4111 1111 1111 1111 then bob@example.com";
+    let findings = engine.detect(text);
+    assert_eq!(findings.len(), 3);
+    assert_eq!(findings[0].span.text(text), "jane@example.com");
+    assert_eq!(findings[1].span.text(text), "4111 1111 1111 1111");
+    assert_eq!(findings[2].span.text(text), "bob@example.com");
+    for pair in findings.windows(2) {
+        assert!(pair[0].span.end() <= pair[1].span.start());
+    }
+}
+
+#[test]
+fn an_empty_engine_finds_nothing() {
+    assert_eq!(
+        incognito::Engine::empty().detect("jane@example.com"),
+        Vec::<Finding>::new()
+    );
+}
+
+#[test]
+fn default_engine_is_the_built_in_one() {
+    let text = "jane@example.com";
+    assert_eq!(
+        incognito::Engine::default().detect(text),
+        incognito::Engine::new().detect(text)
+    );
+}
+
+#[test]
+fn custom_detectors_are_run_and_attributed() {
+    struct Greeting;
+
+    impl Detector for Greeting {
+        fn name(&self) -> &'static str {
+            "greeting"
+        }
+
+        fn detect(&self, text: &str) -> Vec<Finding> {
+            text.match_indices("hello")
+                .map(|(start, found)| {
+                    Finding::new(
+                        EntityType::new("GREETING"),
+                        (start..start + found.len()).into(),
+                        0.5,
+                        self.name(),
+                    )
+                })
+                .collect()
+        }
+    }
+
+    let engine = incognito::Engine::empty().with_detector(Greeting);
+    let findings = engine.detect("hello, hello");
+    assert_eq!(findings.len(), 2);
+    assert!(
+        findings
+            .iter()
+            .all(|f| f.entity == EntityType::new("GREETING"))
+    );
+    assert_eq!(findings[0].detector, "greeting");
+    assert_eq!(findings[0].span.text("hello, hello"), "hello");
+}
+
+struct Fixed(Vec<Finding>);
+
+impl Detector for Fixed {
+    fn name(&self) -> &'static str {
+        "fixed"
+    }
+
+    fn detect(&self, _text: &str) -> Vec<Finding> {
+        self.0.clone()
+    }
+}
+
+fn fixed(span: std::ops::Range<usize>, score: f32) -> Finding {
+    Finding::new(EntityType::new("TEST"), span.into(), score, "fixed")
+}
+
+#[test]
+fn a_higher_score_wins_an_overlap() {
+    let engine = incognito::Engine::empty()
+        .with_detector(Fixed(vec![fixed(0..6, 0.5)]))
+        .with_detector(Fixed(vec![fixed(2..5, 0.9)]));
+    let text = "0123456789";
+    let findings = engine.detect(text);
+    assert_eq!(findings.len(), 1);
+    assert_eq!(findings[0].span, (2..5).into());
+}
+
+#[test]
+fn a_longer_span_wins_an_equal_score_overlap() {
+    let engine = incognito::Engine::empty()
+        .with_detector(Fixed(vec![fixed(0..4, 0.5)]))
+        .with_detector(Fixed(vec![fixed(0..6, 0.5)]));
+    let findings = engine.detect("0123456789");
+    assert_eq!(findings.len(), 1);
+    assert_eq!(findings[0].span, (0..6).into());
+}
+
+#[test]
+fn the_first_registered_detector_wins_an_exact_tie() {
+    let first = Finding::new(EntityType::new("FIRST"), (0..4).into(), 0.5, "first");
+    let second = Finding::new(EntityType::new("SECOND"), (0..4).into(), 0.5, "second");
+    let engine = incognito::Engine::empty()
+        .with_detector(Fixed(vec![first]))
+        .with_detector(Fixed(vec![second]));
+    let findings = engine.detect("0123456789");
+    assert_eq!(findings.len(), 1);
+    assert_eq!(findings[0].entity, EntityType::new("FIRST"));
+    assert_eq!(findings[0].detector, "first");
+}
+
+#[test]
+fn adjacent_findings_do_not_conflict() {
+    let engine = incognito::Engine::empty()
+        .with_detector(Fixed(vec![fixed(0..2, 0.5)]))
+        .with_detector(Fixed(vec![fixed(2..4, 0.5)]));
+    let findings = engine.detect("0123");
+    assert_eq!(findings.len(), 2);
+}
+
+#[test]
+fn invalid_spans_are_dropped() {
+    let engine = incognito::Engine::empty().with_detector(Fixed(vec![
+        fixed(3..5, 1.0), // past the end
+        fixed(1..2, 1.0), // inside a two-byte character
+        fixed(1..1, 1.0), // empty
+        fixed(0..1, 1.0), // valid
+    ]));
+    let text = "aé";
+    let findings = engine.detect(text);
+    assert_eq!(findings.len(), 1);
+    assert_eq!(findings[0].span.text(text), "a");
+}

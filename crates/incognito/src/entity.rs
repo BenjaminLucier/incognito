@@ -1,0 +1,57 @@
+use std::borrow::Cow;
+use std::fmt;
+
+/// The kind of personal data a [`Finding`](crate::Finding) is.
+///
+/// The built-in kinds are associated constants. `EntityType` is open, so a custom detector can
+/// name its own with [`EntityType::new`].
+///
+/// ```
+/// use incognito::EntityType;
+///
+/// assert_eq!(EntityType::EMAIL_ADDRESS.as_str(), "EMAIL_ADDRESS");
+/// assert_eq!(EntityType::new("CUSTOMER_ID").to_string(), "CUSTOMER_ID");
+/// ```
+#[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub struct EntityType(Cow<'static, str>);
+
+impl EntityType {
+    /// An email address, found by [`EmailAddress`](crate::EmailAddress).
+    pub const EMAIL_ADDRESS: Self = Self(Cow::Borrowed("EMAIL_ADDRESS"));
+    /// A payment card number, found by [`CreditCard`](crate::CreditCard).
+    pub const CREDIT_CARD: Self = Self(Cow::Borrowed("CREDIT_CARD"));
+
+    /// An entity kind named `name`, such as `"CUSTOMER_ID"`.
+    ///
+    /// # Panics
+    ///
+    /// Panics if `name` is empty.
+    pub fn new(name: impl Into<Cow<'static, str>>) -> Self {
+        let name = name.into();
+        assert!(!name.is_empty(), "an entity type name can't be empty");
+        Self(name)
+    }
+
+    /// The name, such as `EMAIL_ADDRESS`.
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+}
+
+impl fmt::Display for EntityType {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+impl From<&'static str> for EntityType {
+    fn from(name: &'static str) -> Self {
+        Self::new(name)
+    }
+}
+
+impl From<String> for EntityType {
+    fn from(name: String) -> Self {
+        Self::new(name)
+    }
+}

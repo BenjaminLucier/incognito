@@ -1,0 +1,28 @@
+[package]
+name = "incognito"
+version.workspace = true
+description = "Detect and redact personal data in free text."
+keywords = ["pii", "redaction", "anonymization", "privacy", "text"]
+categories = ["text-processing"]
+readme = "README.md"
+documentation = "https://docs.rs/incognito"
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+include = [
+    "/src",
+    "/tests",
+    "/Cargo.toml",
+    "/README.md",
+    "/CHANGELOG.md",
+    "/LICENSE-MIT",
+    "/LICENSE-APACHE",
+]
+
+[dependencies]
+regex.workspace = true
+
+[lints]
+workspace = true
