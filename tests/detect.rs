@@ -1,6 +1,6 @@
 //! Detection: what the built-in detectors find, and how the engine resolves findings.
 
-use incognito::{CreditCard, Detector, EmailAddress, EntityType, Finding, Iban};
+use incognito::{CreditCard, Detector, EmailAddress, EntityType, Finding, Iban, IpAddress};
 
 #[test]
 fn finds_an_email_address_with_its_span() {
@@ -125,6 +125,49 @@ fn does_not_find_things_that_are_not_ibans() {
         "XGB82WEST12345698765432",      // inside a word
     ] {
         assert_eq!(found(&Iban::new(), text), Vec::<&str>::new(), "{text}");
+    }
+}
+
+#[test]
+fn finds_ip_addresses_without_the_punctuation_around_them() {
+    for (text, address) in [
+        ("from 192.168.0.1.", "192.168.0.1"),
+        ("10.0.0.1:8080", "10.0.0.1"),
+        ("ip=203.0.113.7, ok", "203.0.113.7"),
+        ("[2001:db8::1]:443", "2001:db8::1"),
+        ("peer fe80::1: refused", "fe80::1"),
+        ("to ::1.", "::1"),
+        ("net fe80:: up", "fe80::"),
+        ("Received: IPv6:2001:db8::25 ok", "2001:db8::25"),
+        ("addr:fe80::1", "fe80::1"),
+        ("net 10.0.0.0/8.", "10.0.0.0/8"),
+        ("net 2001:db8::/32 up", "2001:db8::/32"),
+        ("via fe80::1%eth0/64", "fe80::1%eth0/64"),
+        ("::ffff:192.168.1.0/96", "::ffff:192.168.1.0/96"),
+        ("bad 10.0.0.0/123", "10.0.0.0"),
+        ("at ::ffff:192.0.2.1 now", "::ffff:192.0.2.1"),
+    ] {
+        let findings = incognito::Engine::new().detect(text);
+        assert_eq!(findings.len(), 1, "{text}");
+        assert_eq!(findings[0].span.text(text), address);
+        assert_eq!(findings[0].entity, EntityType::IP_ADDRESS);
+    }
+}
+
+#[test]
+fn does_not_find_things_that_are_not_ip_addresses() {
+    for text in [
+        "999.1.1.1",
+        "version 1.2.3",
+        "section 1.2.3.4.5",
+        "v1.2.3.4",
+        "at 12:34:56",
+        "mac aa:bb:cc:dd:ee:ff",
+        "Add::add and std::net",
+        "Self::add2",
+        "a :: b",
+    ] {
+        assert_eq!(found(&IpAddress::new(), text), Vec::<&str>::new(), "{text}");
     }
 }
 
