@@ -13,6 +13,12 @@ Thanks for helping out! Bug reports, ideas and pull requests are welcome.
 - Keep PRs small and focused, and justify every new dependency.
 - By taking part you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
 
+## Detector behaviour
+
+[Microsoft Presidio](https://github.com/microsoft/presidio) is the guide for what a detector
+should find: read its recognizer and tests before writing or changing one. It is not the last
+word. Where `incognito` departs from it, say why in the detector's documentation.
+
 ## Building
 
 You need Rust 1.88 or later ([rustup](https://rustup.rs)).

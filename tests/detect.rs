@@ -1,6 +1,6 @@
 //! Detection: what the built-in detectors find, and how the engine resolves findings.
 
-use incognito::{CreditCard, Detector, EmailAddress, EntityType, Finding};
+use incognito::{CreditCard, Detector, EmailAddress, EntityType, Finding, Iban};
 
 #[test]
 fn finds_an_email_address_with_its_span() {
@@ -59,6 +59,45 @@ fn does_not_find_a_card_number_inside_a_word() {
         CreditCard::new().detect("4111111111111111x"),
         Vec::<Finding>::new()
     );
+}
+
+fn found<'a>(detector: &impl Detector, text: &'a str) -> Vec<&'a str> {
+    detector
+        .detect(text)
+        .iter()
+        .map(|finding| finding.span.text(text))
+        .collect()
+}
+
+#[test]
+fn finds_ibans_compact_or_grouped() {
+    for iban in [
+        "GB82 WEST 1234 5698 7654 32",
+        "DE89370400440532013000",
+        "NO93 8601 1117 947",
+        "BE68 5390 0754 7034",
+        "AL47-2121-1009-0000-0002-3569-8741",
+        "FR14 2004 1010 0505 0001 3M02 606",
+    ] {
+        let text = format!("Pay {iban} BIC ABCD, ref 12.");
+        assert_eq!(found(&Iban::new(), &text), [iban]);
+    }
+}
+
+#[test]
+fn does_not_find_things_that_are_not_ibans() {
+    for text in [
+        "GB82 WEST 1234 5698 7654 33",  // fails mod 97
+        "GB82 WEST 1234 5698 7654",     // too short for GB
+        "GB82 WEST 1234 5698 7654 321", // too long for GB
+        "ZZ82WEST12345698765432",       // no such country
+        "gb82west12345698765432",       // lower case
+        "GB82 WEST1234 5698 7654 32",   // uneven groups
+        "GB82 WEST-1234 5698 7654 32",  // mixed separators
+        "XGB82WEST12345698765432",      // inside a word
+    ] {
+        assert_eq!(found(&Iban::new(), text), Vec::<&str>::new(), "{text}");
+    }
 }
 
 #[test]
