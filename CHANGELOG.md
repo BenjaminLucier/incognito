@@ -5,6 +5,12 @@ All notable changes to this project are documented here. The format is based on
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.0.5](https://github.com/BenjaminLucier/incognito/compare/v0.0.4...v0.0.5) - 2026-12-17
+
+### Added
+
+- Detect IBANs ([#7](https://github.com/BenjaminLucier/incognito/pull/7))
+
 ## [0.0.4](https://github.com/BenjaminLucier/incognito/compare/v0.0.3...v0.0.4) - 2026-12-17
 
 ### Fixed
