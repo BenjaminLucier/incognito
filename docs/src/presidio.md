@@ -1,0 +1,36 @@
+# Compared with Presidio
+
+This compares what is detected with [Presidio's supported
+entities](https://microsoft.github.io/presidio/supported_entities/), as of Presidio 2.2.366.
+Behaviour was compared with the expected results in Presidio's tests; Presidio itself was not run.
+
+| Status | Meaning |
+|---|---|
+| Differs | detected, with differences listed on the detector's page |
+| Not built | `incognito` does not detect it; [write your own detector](custom-detectors.md) |
+
+## Global entities
+
+| Presidio entity | Status |
+|---|---|
+| `CREDIT_CARD` | [Differs](detectors/credit-card.md#differences-from-presidio) |
+| `EMAIL_ADDRESS` | [Differs](detectors/email.md#differences-from-presidio) |
+| `IBAN_CODE` | [Differs](detectors/iban.md#differences-from-presidio) |
+| `IP_ADDRESS` | [Differs](detectors/ip-address.md#differences-from-presidio) |
+| `CRYPTO` | Not built |
+| `DATE_TIME` | Not built |
+| `GEO_COORDINATES` | Not built |
+| `LOCATION` | Not built |
+| `MAC_ADDRESS` | Not built |
+| `MEDICAL_LICENSE` | Not built |
+| `NRP` (nationality, religion, politics) | Not built |
+| `PERSON` | Not built |
+| `PHONE_NUMBER` | Not built |
+| `URL` | Not built |
+| `UUID` | Not built |
+
+## Country and medical entities
+
+Presidio also has identifiers for the United States, the United Kingdom, Spain, Italy, Poland,
+Singapore, Australia, India, Finland, Korea, Nigeria, the Philippines, Canada, Sweden, South
+Africa, Thailand, Turkey and Germany, and a group of medical terms. None of these is built.

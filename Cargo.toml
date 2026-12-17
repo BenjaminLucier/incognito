@@ -9,11 +9,13 @@ license = "MIT OR Apache-2.0"
 readme = "README.md"
 repository = "https://github.com/BenjaminLucier/incognito"
 documentation = "https://docs.rs/incognito"
+homepage = "https://benjaminlucier.github.io/incognito/"
 keywords = ["pii", "redaction", "anonymization", "privacy", "cli"]
 categories = ["text-processing", "command-line-utilities"]
 include = [
     "/src",
     "/tests",
+    "/examples",
     "/Cargo.toml",
     "/README.md",
     "/CHANGELOG.md",

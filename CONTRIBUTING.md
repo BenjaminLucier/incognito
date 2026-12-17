@@ -13,6 +13,12 @@ Thanks for helping out! Bug reports, ideas and pull requests are welcome.
 - Keep PRs small and focused, and justify every new dependency.
 - By taking part you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
 
+## The book
+
+The book in `docs/` is published at <https://benjaminlucier.github.io/incognito/> with each
+release. A change to what a user sees updates it in the same PR. Building it needs
+`cargo install --locked mdbook@0.5.4 mdbook-mermaid@0.17.1 mdbook-katex@0.10.0`.
+
 ## Detector behaviour
 
 [Microsoft Presidio](https://github.com/microsoft/presidio) is the guide for what a detector
@@ -44,6 +50,8 @@ cargo check --all-features --locked
 cargo doc --no-deps --all-features --locked
 cargo publish --dry-run --locked
 cargo clippy --all-targets --no-default-features --locked -- -D warnings
+mdbook build docs
+just examples
 ```
 
 `cargo nextest` comes from [cargo-nextest](https://nexte.st), `cargo deny` from cargo-deny, and

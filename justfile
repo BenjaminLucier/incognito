@@ -6,8 +6,16 @@ default:
     @just --list
 
 # The full gate CI runs: format check, lint, and tests
-check: lint test
+check: lint test examples book
     cargo fmt --all --check
+
+# Run every example: each checks what the book says about it.
+examples:
+    for example in examples/*.rs; do cargo run --quiet --all-features --locked --example "$(basename "$example" .rs)" > /dev/null; done
+
+# Build the book into docs/book. `mdbook serve docs --open` previews it as you edit.
+book:
+    mdbook build docs
 
 # Format everything
 fmt:

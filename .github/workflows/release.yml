@@ -80,6 +80,7 @@ jobs:
       cancel-in-progress: false
     outputs:
       created: ${{ steps.release-plz.outputs.releases_created }}
+      released: ${{ steps.release-plz.outputs.releases_created }}
       tag: ${{ steps.read.outputs.tag }}
       version: ${{ steps.read.outputs.version }}
     steps:
@@ -123,6 +124,18 @@ jobs:
             echo "::warning::release-plz did not push $TAG; creating it at $GITHUB_SHA"
             gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA"
           fi
+
+  # Publishes the book for the version just released. Called from here because a release made
+  # with GITHUB_TOKEN can't start docs.yml by itself.
+  docs:
+    name: Docs
+    needs: release
+    if: needs.release.outputs.released == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: $/.github/workflows/docs.yml
 
   build:
     name: Build ${{ matrix.target }}
