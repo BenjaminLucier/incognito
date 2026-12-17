@@ -37,11 +37,13 @@ cargo deny --locked check advisories
 cargo check --all-features --locked
 cargo doc --no-deps --all-features --locked
 cargo publish --dry-run --locked
+cargo clippy --all-targets --no-default-features --locked -- -D warnings
 ```
 
 `cargo nextest` comes from [cargo-nextest](https://nexte.st), `cargo deny` from cargo-deny, and
-the MSRV check uses the `rust-version` in `Cargo.toml`. `cargo publish --dry-run` packages both
-crates.
+the MSRV check uses the `rust-version` in `Cargo.toml`. `cargo publish --dry-run` packages the
+crate, and the last clippy builds the library without the `cli` feature, as a program using it
+does.
 
 ## Commit messages and PR titles
 

@@ -6,7 +6,7 @@ set -euo pipefail
 
 version=$1
 dir=$2
-base="https://github.com/BenjaminLucier/incognito/releases/download/incognito-cli-v${version}"
+base="https://github.com/BenjaminLucier/incognito/releases/download/v${version}"
 
 # The upload action writes `<hash> *incognito-<target>.tar.gz` to
 # incognito-<target>.sha256. Read them all up front: a failure inside the
