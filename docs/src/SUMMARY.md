@@ -1,0 +1,27 @@
+# Summary
+
+[Introduction](README.md)
+[Getting started](getting-started.md)
+
+# User guide
+
+- [Redacting text](redacting.md)
+- [Your own detector](custom-detectors.md)
+- [Detectors](detectors.md)
+  - [Email addresses](detectors/email.md)
+  - [Payment cards](detectors/credit-card.md)
+  - [IBANs](detectors/iban.md)
+  - [IP addresses](detectors/ip-address.md)
+
+# Coverage
+
+- [Compared with Presidio](presidio.md)
+- [HIPAA Safe Harbor](hipaa.md)
+
+# Architecture
+
+- [Design](design.md)
+
+# Contributing
+
+- [Development](contributing.md)

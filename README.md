@@ -42,50 +42,30 @@ documented on [docs.rs](https://docs.rs/incognito).
 
 ## Use
 
-The command reads standard input, or a file given as its argument, and writes the redacted text
-to standard output:
-
 ```sh
-incognito notes.txt
 echo "Mail jane@example.com about card 4111 1111 1111 1111" | incognito
 # Mail <EMAIL_ADDRESS> about card <CREDIT_CARD>
 ```
 
-From Rust:
-
 ```rust
 use incognito::{Engine, Strategy};
 
-let engine = Engine::new();
-let text = "Mail jane@example.com about card 4111 1111 1111 1111.";
-let cleaned = engine.redact(text, &Strategy::Replace);
-assert_eq!(cleaned, "Mail <EMAIL_ADDRESS> about card <CREDIT_CARD>.");
-
-let findings = engine.detect(text);
-assert_eq!(findings.len(), 2);
-assert_eq!(findings[0].entity.as_str(), "EMAIL_ADDRESS");
+let cleaned = Engine::new().redact("Mail jane@example.com", &Strategy::Replace);
+assert_eq!(cleaned, "Mail <EMAIL_ADDRESS>");
 ```
 
-Add your own detector by implementing `Detector` and passing it to `Engine::with_detector`. A
-finding is an entity type, a `Span` of byte offsets, a score, and the detector's name; when
-findings overlap, the higher score wins, then the longer span, then the one found first.
+It finds email addresses, payment cards, IBANs and IP addresses.
+**[The book](https://benjaminlucier.github.io/incognito/)** covers how each detector works, what it
+misses, and how it compares with [Microsoft Presidio](https://github.com/microsoft/presidio) and
+HIPAA Safe Harbor. The API is on [docs.rs](https://docs.rs/incognito).
 
-## Scope
-
-- **Detectors:** `EMAIL_ADDRESS` (pattern), `CREDIT_CARD` (pattern, Luhn check, prefix and
-  length), `IBAN_CODE` (country length and mod-97
-  check; capitals only) and `IP_ADDRESS` (IPv4 and IPv6, with a `/24` or `%eth0` suffix; a
-  four-part version number looks the same as IPv4 and is redacted too). More detectors
-  land in batches in later releases.
-- **Strategies:** `Replace` (`<ENTITY_TYPE>`) and `Redact` (remove). Both are one-way.
-- **Input:** plaintext only. Structured formats, names and addresses, consistent pseudonyms, and
-  reversible redaction are not in this version.
+Using `incognito` does not make you compliant with any law or standard, and detectors can miss
+things.
 
 ## Acknowledgements
 
-Detector behaviour is guided by [Microsoft Presidio](https://github.com/microsoft/presidio) (MIT).
-`incognito` is an independent Rust implementation, not a port, and is not affiliated with
-Microsoft.
+Detector behaviour is guided by Microsoft Presidio (MIT). `incognito` is an independent Rust
+implementation, not a port, and is not affiliated with Microsoft.
 
 ## Contributing
 
