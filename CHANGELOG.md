@@ -5,18 +5,15 @@ All notable changes to this project are documented here. The format is based on
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
-## [0.0.2](https://github.com/BenjaminLucier/incognito/compare/v0.0.1...v0.0.2) - 2026-12-17
 
-### Added
-
-- **Breaking:** One incognito crate, with the command behind a default cli feature ([#2](https://github.com/BenjaminLucier/incognito/pull/2))
-
+## [0.0.2](https://github.com/BenjaminLucier/incognito/compare/incognito-v0.0.1...v0.0.2) - 2026-12-17
 
 ### Changed
 
-- The library and the `incognito` command are one crate, `incognito`: `cargo install incognito`
-  installs the command, and the library alone is `incognito` with `default-features = false`.
-  `incognito-cli` is no longer released. Release tags are `v<version>`.
+- **Breaking:** The library and the `incognito` command are one crate, `incognito`:
+  `cargo install incognito` installs the command, and the library alone is `incognito` with
+  `default-features = false`. `incognito-cli` is no longer released. Release tags are
+  `v<version>`. ([#2](https://github.com/BenjaminLucier/incognito/pull/2))
 
 ## [0.0.1] - 2026-12-16
 
