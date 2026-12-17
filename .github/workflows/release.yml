@@ -3,10 +3,10 @@ name: Release
 # release-plz on every push to main (see CONTRIBUTING.md):
 #
 # - `release-pr` opens or updates the release PR: the version bump in Cargo.toml and Cargo.lock, and
-#   the CHANGELOG.md sections. Both crates share the workspace version and are released together.
-# - `release` does nothing until that PR is merged. Then it publishes the crates to crates.io, tags
-#   them and creates their GitHub releases. The CLI's release is a draft: the binaries build into
-#   it, it is published once they are all up, and the Homebrew tap is updated last.
+#   the CHANGELOG.md section.
+# - `release` does nothing until that PR is merged. Then it publishes the crate to crates.io, tags
+#   the commit and creates a draft GitHub Release. The binaries build into the draft, which is
+#   published only once they are all up, and the Homebrew tap is updated last.
 #
 # `workflow_dispatch` builds the binaries for an existing tag without releasing: it is the
 # bootstrap path for a version published by hand before its trusted publisher existed, and a way to
@@ -64,8 +64,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN }}
 
-  # Publishes versions that aren't on crates.io yet, with trusted publishing (no stored registry
-  # token), tags them and creates their GitHub releases.
+  # Publishes a version that isn't on crates.io yet, with trusted publishing (no stored registry
+  # token), tags it and creates the draft release.
   release:
     name: Release
     runs-on: ubuntu-latest
@@ -105,9 +105,8 @@ jobs:
         env:
           RELEASES: ${{ steps.release-plz.outputs.releases }}
         run: |
-          # The CLI's release carries the binaries; the library's release has no assets.
-          tag=$(jq -r '.[] | select(.package_name == "incognito-cli") | .tag' <<<"$RELEASES" | head -1)
-          version=$(jq -r '.[] | select(.package_name == "incognito-cli") | .version' <<<"$RELEASES" | head -1)
+          tag=$(jq -r '.[0].tag' <<<"$RELEASES")
+          version=$(jq -r '.[0].version' <<<"$RELEASES")
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
       # A draft release doesn't create its tag, and the uploads need one. release-plz pushes the tag
@@ -162,7 +161,6 @@ jobs:
         id: upload
         with:
           bin: incognito
-          package: incognito-cli
           target: ${{ matrix.target }}
           # The workflow runs on a push to main, so name the release's tag.
           ref: refs/tags/${{ needs.release.outputs.tag || inputs.tag }}

@@ -7,8 +7,8 @@ body:
     attributes:
       label: Component
       options:
-        - incognito (library)
-        - incognito-cli (command)
+        - The incognito command
+        - The incognito library
         - Both or not sure
     validations:
       required: true

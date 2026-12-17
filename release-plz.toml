@@ -2,9 +2,6 @@
 # CONTRIBUTING.md and .github/workflows/release.yml.
 
 [workspace]
-# Both crates inherit the workspace version, so they are released together at one version.
-git_tag_name = "{{ package }}-v{{ version }}"
-git_release_name = "{{ package }} v{{ version }}"
 changelog_update = true
 # cargo-semver-checks decides the bump from the library's actual API, so a breaking change without
 # `!` is still caught.
@@ -14,6 +11,10 @@ semver_check = true
 release_commits = "^(feat|fix|perf)[(!:]"
 # How long to wait for a published crate to appear in the crates.io index.
 publish_timeout = "10m"
+# The binaries are uploaded after release-plz creates the release, and immutable releases lock a
+# published release's assets, so it starts as a draft and the workflow publishes it once every
+# archive is up.
+git_release_draft = true
 
 [changelog]
 header = """
@@ -51,15 +52,3 @@ commit_parsers = [
     { message = ".*", skip = true },
 ]
 
-[[package]]
-name = "incognito"
-changelog_path = "crates/incognito/CHANGELOG.md"
-
-[[package]]
-name = "incognito-cli"
-changelog_path = "crates/incognito-cli/CHANGELOG.md"
-# No library target, so there is nothing for cargo-semver-checks to check.
-semver_check = false
-# The binaries upload into this release after release-plz creates it, and immutable releases lock a
-# published release's assets, so it starts as a draft and the workflow publishes it.
-git_release_draft = true
