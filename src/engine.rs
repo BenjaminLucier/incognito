@@ -1,4 +1,4 @@
-use crate::{CreditCard, Detector, EmailAddress, Finding, Strategy, redact};
+use crate::{CreditCard, Detector, EmailAddress, Finding, Iban, Strategy, redact};
 
 /// A set of [`Detector`]s that finds personal data in text.
 ///
@@ -23,7 +23,11 @@ impl Engine {
     #[must_use]
     pub fn new() -> Self {
         Self {
-            detectors: vec![Box::new(EmailAddress::new()), Box::new(CreditCard::new())],
+            detectors: vec![
+                Box::new(EmailAddress::new()),
+                Box::new(CreditCard::new()),
+                Box::new(Iban::new()),
+            ],
         }
     }
 

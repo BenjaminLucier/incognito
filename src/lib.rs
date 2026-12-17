@@ -13,9 +13,10 @@
 //! assert_eq!(cleaned, "Mail <EMAIL_ADDRESS> about card <CREDIT_CARD>.");
 //! ```
 //!
-//! This is version 0.0.1: it detects [`EMAIL_ADDRESS`](EntityType::EMAIL_ADDRESS) and
-//! [`CREDIT_CARD`](EntityType::CREDIT_CARD), and redaction is one-way. More detectors, custom
-//! detectors through [`Detector`], and other strategies build on the same engine.
+//! It detects [`EMAIL_ADDRESS`](EntityType::EMAIL_ADDRESS),
+//! [`CREDIT_CARD`](EntityType::CREDIT_CARD) and [`IBAN_CODE`](EntityType::IBAN_CODE), and
+//! redaction is one-way. More detectors, custom detectors through [`Detector`], and other
+//! strategies build on the same engine.
 
 mod detector;
 mod detectors;
@@ -26,7 +27,7 @@ mod redact;
 mod span;
 
 pub use detector::Detector;
-pub use detectors::{CreditCard, EmailAddress};
+pub use detectors::{CreditCard, EmailAddress, Iban};
 pub use engine::Engine;
 pub use entity::EntityType;
 pub use finding::Finding;
