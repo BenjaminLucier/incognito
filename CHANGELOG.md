@@ -5,6 +5,12 @@ All notable changes to this project are documented here. The format is based on
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.0.2](https://github.com/BenjaminLucier/incognito/compare/v0.0.1...v0.0.2) - 2026-12-17
+
+### Added
+
+- **Breaking:** One incognito crate, with the command behind a default cli feature ([#2](https://github.com/BenjaminLucier/incognito/pull/2))
+
 
 ### Changed
 
