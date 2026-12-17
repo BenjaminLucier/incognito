@@ -1,4 +1,4 @@
-use crate::{CreditCard, Detector, EmailAddress, Finding, Iban, Strategy, redact};
+use crate::{CreditCard, Detector, EmailAddress, Finding, Iban, IpAddress, Strategy, redact};
 
 /// A set of [`Detector`]s that finds personal data in text.
 ///
@@ -27,6 +27,7 @@ impl Engine {
                 Box::new(EmailAddress::new()),
                 Box::new(CreditCard::new()),
                 Box::new(Iban::new()),
+                Box::new(IpAddress::new()),
             ],
         }
     }

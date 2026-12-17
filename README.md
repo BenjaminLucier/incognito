@@ -10,7 +10,7 @@
 Detect and redact personal data in free text.
 
 `incognito` is a Rust library and command-line tool that finds personal data — an email address,
-a payment card number, a bank account number — and replaces it with a placeholder
+a payment card number, a bank account number, an IP address — and replaces it with a placeholder
 such as `<EMAIL_ADDRESS>`. Detectors produce scored findings with byte spans, and strategies turn
 the findings into new text. It does one-way redaction of plaintext: it replaces with the entity
 type or removes the data, and never modifies anything it did not find.
@@ -74,7 +74,8 @@ findings overlap, the higher score wins, then the longer span, then the one foun
 
 - **Detectors:** `EMAIL_ADDRESS` (pattern), `CREDIT_CARD` (pattern, Luhn check, prefix and
   length), `IBAN_CODE` (country length and mod-97
-  check; capitals only). More detectors
+  check; capitals only) and `IP_ADDRESS` (IPv4 and IPv6, with a `/24` or `%eth0` suffix; a
+  four-part version number looks the same as IPv4 and is redacted too). More detectors
   land in batches in later releases.
 - **Strategies:** `Replace` (`<ENTITY_TYPE>`) and `Redact` (remove). Both are one-way.
 - **Input:** plaintext only. Structured formats, names and addresses, consistent pseudonyms, and
