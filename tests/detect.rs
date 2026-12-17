@@ -26,6 +26,7 @@ fn finds_a_card_number_formatted_with_spaces_or_hyphens() {
         "4111 1111 1111 1111",
         "4111-1111-1111-1111",
         "378282246310005",
+        "4111 11111111 1111",
     ] {
         let text = format!("Card {card}.");
         let findings = CreditCard::new().detect(&text);

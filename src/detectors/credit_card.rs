@@ -6,8 +6,9 @@ use crate::{Detector, EntityType, Finding, Span};
 
 /// Finds payment card numbers such as `4111 1111 1111 1111`.
 ///
-/// A number is 13 to 19 digits, either unbroken or grouped the way cards are printed (fours, or
-/// the 4-6-5 and 4-6-4 of some issuers) with single spaces or hyphens. It is kept only if it has
+/// A number is 13 to 19 digits, with single spaces or hyphens allowed between them. Where other
+/// numbers sit beside it, it must be unbroken or grouped the way cards are printed (fours, or the
+/// 4-6-5 and 4-6-4 of some issuers). It is kept only if it has
 /// an issuer's prefix, is not one digit repeated, and passes the Luhn check.
 ///
 /// ```
@@ -51,9 +52,11 @@ impl Detector for CreditCard {
             while first < groups.len() {
                 // Longest first, so a 19-digit card isn't cut to the 16 it starts with.
                 let longest = groups.len().min(first + 5);
-                let card = (first + 1..=longest)
-                    .rev()
-                    .find(|&after| is_card(&groups[first..after]));
+                let card = (first + 1..=longest).rev().find(|&after| {
+                    // A number standing alone may be grouped any way.
+                    let alone = first == 0 && after == groups.len();
+                    is_card(&groups[first..after], alone)
+                });
                 let Some(after) = card else {
                     first += 1;
                     continue;
@@ -72,15 +75,16 @@ impl Detector for CreditCard {
     }
 }
 
-/// Whether these groups are laid out like a card number and hold one.
-fn is_card(groups: &[(usize, &str)]) -> bool {
+/// Whether these groups hold a card number. Picked out from among other numbers, they must also be
+/// laid out as cards are printed.
+fn is_card(groups: &[(usize, &str)], alone: bool) -> bool {
     let lengths: Vec<usize> = groups.iter().map(|(_, group)| group.len()).collect();
     let printed = matches!(
         lengths[..],
         [_] | [4, 4, 4, 1..=4] | [4, 4, 4, 4, 1..=3] | [4, 6, 4 | 5]
     );
     let digits: Vec<u8> = groups.iter().flat_map(|(_, group)| group.bytes()).collect();
-    printed && is_card_number(&digits)
+    (alone || printed) && is_card_number(&digits)
 }
 
 /// 13 to 19 digits with an issuer's prefix, not all the same digit, that pass Luhn.
