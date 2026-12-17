@@ -6,8 +6,8 @@ use crate::{Detector, EntityType, Finding, Span};
 
 /// Finds email addresses such as `jane.doe+alerts@example.co.uk`.
 ///
-/// The pattern is ASCII and requires a dot in the domain and a TLD of at least two letters, which
-/// keeps it to addresses that are almost certainly email rather than a word followed by an `@`.
+/// The pattern is ASCII and requires a dot in the domain and a TLD of at least two letters or an
+/// internationalized one (`xn--p1ai`), which keeps it to addresses that are almost certainly email rather than a word followed by an `@`.
 ///
 /// ```
 /// use incognito::{Detector, EmailAddress, EntityType};
@@ -49,7 +49,7 @@ impl Detector for EmailAddress {
 
 static EMAIL: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-        r"(?i-u)\b[a-z0-9][a-z0-9._%+\-]*@(?:[a-z0-9](?:[a-z0-9\-]{0,61}[a-z0-9])?\.)+[a-z]{2,}\b",
+        r"(?i-u)\b[a-z0-9][a-z0-9._%+\-]*@(?:[a-z0-9](?:[a-z0-9\-]{0,61}[a-z0-9])?\.)+(?:xn--[a-z0-9\-]*[a-z0-9]|[a-z]{2,})\b",
     )
     .expect("the email address pattern is valid")
 });

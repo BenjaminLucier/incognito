@@ -15,6 +15,14 @@ fn finds_an_email_address_with_its_span() {
 }
 
 #[test]
+fn finds_the_whole_of_an_internationalized_domain() {
+    let text = "a@xn--d1acufc.xn--p1ai";
+    let findings = EmailAddress::new().detect(text);
+    assert_eq!(findings.len(), 1);
+    assert_eq!(findings[0].span.text(text), text);
+}
+
+#[test]
 fn does_not_find_things_that_are_not_email_addresses() {
     let text = "not-an-email@ @example.com user@localhost a@b.c @example.co.uk";
     assert_eq!(EmailAddress::new().detect(text), Vec::<Finding>::new());
