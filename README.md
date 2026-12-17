@@ -80,6 +80,12 @@ findings overlap, the higher score wins, then the longer span, then the one foun
 - **Input:** plaintext only. Structured formats, names and addresses, consistent pseudonyms, and
   reversible redaction are not in this version.
 
+## Acknowledgements
+
+Detector behaviour is guided by [Microsoft Presidio](https://github.com/microsoft/presidio) (MIT).
+`incognito` is an independent Rust implementation, not a port, and is not affiliated with
+Microsoft.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the checks CI runs and how to propose a detector.
