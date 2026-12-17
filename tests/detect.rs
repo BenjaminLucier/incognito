@@ -37,12 +37,31 @@ fn finds_a_card_number_formatted_with_spaces_or_hyphens() {
 }
 
 #[test]
+fn finds_card_numbers_next_to_other_numbers() {
+    let text = "4012888888881881 4012-8888-8888-1881 4012 8888 8888 1881";
+    assert_eq!(CreditCard::new().detect(text).len(), 3);
+    for (text, card) in [
+        ("4111 1111 1111 1111 123", "4111 1111 1111 1111"),
+        ("12 4111 1111 1111 1111", "4111 1111 1111 1111"),
+        ("3782 822463 10005 04", "3782 822463 10005"),
+        ("UATP 122000000000003", "122000000000003"),
+        ("2221000000000009", "2221000000000009"),
+    ] {
+        let findings = CreditCard::new().detect(text);
+        assert_eq!(findings.len(), 1, "{text}");
+        assert_eq!(findings[0].span.text(text), card);
+    }
+}
+
+#[test]
 fn does_not_find_numbers_that_fail_the_card_checks() {
     for text in [
         "4111 1111 1111 1112",            // bad Luhn
         "4111 1111 1111",                 // too short
         "0000 0000 0000 0000",            // not a real prefix, one digit repeated
         "order 1234 5678 9012 3456 7890", // 20 digits
+        "2220000000000000",               // below the Mastercard 2-series
+        "2721000000000004",               // above it
     ] {
         let findings = CreditCard::new().detect(text);
         assert_eq!(findings, Vec::<Finding>::new(), "{text}");
