@@ -73,7 +73,7 @@ findings overlap, the higher score wins, then the longer span, then the one foun
 ## Scope
 
 - **Detectors:** `EMAIL_ADDRESS` (pattern), `CREDIT_CARD` (pattern, Luhn check, prefix and
-  length), `IBAN` (country length and mod-97
+  length), `IBAN_CODE` (country length and mod-97
   check; capitals only). More detectors
   land in batches in later releases.
 - **Strategies:** `Replace` (`<ENTITY_TYPE>`) and `Redact` (remove). Both are one-way.

@@ -14,8 +14,9 @@
 //! ```
 //!
 //! It detects [`EMAIL_ADDRESS`](EntityType::EMAIL_ADDRESS),
-//! [`CREDIT_CARD`](EntityType::CREDIT_CARD) and [`IBAN`](EntityType::IBAN), and redaction is one-way. More detectors, custom
-//! detectors through [`Detector`], and other strategies build on the same engine.
+//! [`CREDIT_CARD`](EntityType::CREDIT_CARD) and [`IBAN_CODE`](EntityType::IBAN_CODE), and
+//! redaction is one-way. More detectors, custom detectors through [`Detector`], and other
+//! strategies build on the same engine.
 
 mod detector;
 mod detectors;

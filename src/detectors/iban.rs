@@ -16,7 +16,7 @@ use crate::{Detector, EntityType, Finding, Span};
 ///
 /// let findings = Iban::new().detect("Pay GB82 WEST 1234 5698 7654 32 today.");
 /// assert_eq!(findings.len(), 1);
-/// assert_eq!(findings[0].entity, EntityType::IBAN);
+/// assert_eq!(findings[0].entity, EntityType::IBAN_CODE);
 /// ```
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Iban;
@@ -41,7 +41,7 @@ impl Detector for Iban {
                 let start = found.start();
                 let end = iban_end(text, start)?;
                 Some(Finding::new(
-                    EntityType::IBAN,
+                    EntityType::IBAN_CODE,
                     Span::new(start, end),
                     1.0,
                     self.name(),
