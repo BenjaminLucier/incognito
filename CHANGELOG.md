@@ -5,6 +5,25 @@ All notable changes to this project are documented here. The format is based on
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.0.14](https://github.com/BenjaminLucier/incognito/compare/v0.0.13...v0.0.14) - 2026-12-18
+
+### Added
+
+- Detect Indian Aadhaar numbers ([#29](https://github.com/BenjaminLucier/incognito/pull/29))
+- Detect Italian fiscal codes ([#30](https://github.com/BenjaminLucier/incognito/pull/30))
+- Detect Polish PESEL numbers ([#31](https://github.com/BenjaminLucier/incognito/pull/31))
+- Detect Spanish NIFs ([#32](https://github.com/BenjaminLucier/incognito/pull/32))
+- Detect UK NHS numbers ([#33](https://github.com/BenjaminLucier/incognito/pull/33))
+- Detect Spanish NIEs ([#34](https://github.com/BenjaminLucier/incognito/pull/34))
+- Detect Australian business numbers ([#35](https://github.com/BenjaminLucier/incognito/pull/35))
+- Detect Australian company numbers ([#36](https://github.com/BenjaminLucier/incognito/pull/36))
+- Detect Australian tax file numbers ([#37](https://github.com/BenjaminLucier/incognito/pull/37))
+- Detect Australian Medicare numbers ([#38](https://github.com/BenjaminLucier/incognito/pull/38))
+
+### Documentation
+
+- Stop listing every detector in four places ([#28](https://github.com/BenjaminLucier/incognito/pull/28))
+
 ## [0.0.13](https://github.com/BenjaminLucier/incognito/compare/v0.0.12...v0.0.13) - 2026-12-18
 
 ### Added

@@ -1,6 +1,6 @@
 [package]
 name = "incognito"
-version = "0.0.13"
+version = "0.0.14"
 edition = "2024"
 rust-version = "1.88"
 description = "Detect and redact personal data in free text: a library and the `incognito` command."
