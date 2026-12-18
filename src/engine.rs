@@ -1,7 +1,7 @@
 #[cfg(feature = "phone")]
 use crate::PhoneNumber;
 use crate::{
-    AuAbn, AuAcn, CreditCard, Crypto, Detector, EmailAddress, EsNie, EsNif, Finding, Iban,
+    AuAbn, AuAcn, AuTfn, CreditCard, Crypto, Detector, EmailAddress, EsNie, EsNif, Finding, Iban,
     InAadhaar, IpAddress, ItFiscalCode, MacAddress, PlPesel, Strategy, UkNhs, Url, UsSsn, Uuid,
     redact,
 };
@@ -37,6 +37,7 @@ impl Engine {
                 Box::new(IpAddress::new()),
                 Box::new(MacAddress::new()),
                 Box::new(UsSsn::new()),
+                Box::new(AuTfn::new()),
                 Box::new(AuAcn::new()),
                 Box::new(AuAbn::new()),
                 Box::new(EsNie::new()),
