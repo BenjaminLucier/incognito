@@ -3,6 +3,7 @@
 mod credit_card;
 mod crypto;
 mod email;
+mod es_nie;
 mod es_nif;
 mod iban;
 mod in_aadhaar;
@@ -20,6 +21,7 @@ mod uuid;
 pub use credit_card::CreditCard;
 pub use crypto::Crypto;
 pub use email::EmailAddress;
+pub use es_nie::EsNie;
 pub use es_nif::EsNif;
 pub use iban::Iban;
 pub use in_aadhaar::InAadhaar;

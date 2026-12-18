@@ -13,6 +13,7 @@
 | `PL_PESEL` | Polish national identification numbers (PESEL) | date of birth, check digit | [Polish PESEL numbers](detectors/pl-pesel.md) |
 | `ES_NIF` | Spanish tax identification numbers (NIF, DNI) | 7 or 8 digits, check letter | [Spanish NIFs](detectors/es-nif.md) |
 | `UK_NHS` | UK National Health Service numbers | 3-3-4 groups, mod 11 check digit | [UK NHS numbers](detectors/uk-nhs.md) |
+| `ES_NIE` | Spanish foreigner identity numbers (NIE) | X, Y or Z, 7 digits, check letter | [Spanish NIEs](detectors/es-nie.md) |
 | `PHONE_NUMBER` | telephone numbers | libphonenumber rules for the country | [Phone numbers](detectors/phone-number.md) |
 | `UUID` | universally unique identifiers | shape, version, variant | [UUIDs](detectors/uuid.md) |
 | `URL` | web addresses | scheme and host, or `www.` and a domain | [URLs](detectors/url.md) |
