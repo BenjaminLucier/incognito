@@ -4,6 +4,7 @@ mod credit_card;
 mod crypto;
 mod email;
 mod iban;
+mod in_aadhaar;
 mod ip_address;
 mod mac_address;
 #[cfg(feature = "phone")]
@@ -16,6 +17,7 @@ pub use credit_card::CreditCard;
 pub use crypto::Crypto;
 pub use email::EmailAddress;
 pub use iban::Iban;
+pub use in_aadhaar::InAadhaar;
 pub use ip_address::IpAddress;
 pub use mac_address::MacAddress;
 #[cfg(feature = "phone")]

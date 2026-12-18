@@ -1,8 +1,8 @@
 //! Detection: what the built-in detectors find, and how the engine resolves findings.
 
 use incognito::{
-    CreditCard, Crypto, Detector, EmailAddress, EntityType, Finding, Iban, IpAddress, MacAddress,
-    Url, UsSsn, Uuid,
+    CreditCard, Crypto, Detector, EmailAddress, EntityType, Finding, Iban, InAadhaar, IpAddress,
+    MacAddress, Url, UsSsn, Uuid,
 };
 
 #[test]
@@ -476,6 +476,55 @@ fn does_not_find_things_that_are_not_social_security_numbers() {
         "219-09-9999-01",
     ] {
         assert_eq!(found(&UsSsn::new(), text), Vec::<&str>::new(), "{text}");
+    }
+}
+
+#[test]
+fn finds_indian_aadhaar_numbers() {
+    for (text, number) in [
+        // These are from Presidio's tests.
+        ("312345678909", "312345678909"),
+        ("399876543211", "399876543211"),
+        ("3123 4567 8909", "3123 4567 8909"),
+        ("3998 7654 3211", "3998 7654 3211"),
+        ("3123-4567-8909", "3123-4567-8909"),
+        ("3123:4567:8909", "3123:4567:8909"),
+        (
+            "My Aadhaar number is 400123456787 with a lot of text beyond it",
+            "400123456787",
+        ),
+    ] {
+        let findings = incognito::Engine::new().detect(text);
+        assert_eq!(findings.len(), 1, "{text}");
+        assert_eq!(findings[0].span.text(text), number);
+        assert_eq!(findings[0].entity, EntityType::IN_AADHAAR);
+    }
+}
+
+#[test]
+fn does_not_find_things_that_are_not_aadhaar_numbers() {
+    for text in [
+        "123456789012",
+        "1234 5678 9012",
+        "1234-5678-9012",
+        "1234:5678:9012",
+        // The check digit is wrong.
+        "312345678900",
+        // It starts with 0 or 1.
+        "012345678909",
+        // A palindrome.
+        "200000000002",
+        // Mixed separators.
+        "3123-4567 8909",
+        // Too short and too long.
+        "31234567890",
+        "3123456789090",
+        // Part of a chain.
+        "3123-4567-8909-12",
+        "1-3123-4567-8909",
+        "312345678909.5",
+    ] {
+        assert_eq!(found(&InAadhaar::new(), text), Vec::<&str>::new(), "{text}");
     }
 }
 
