@@ -32,6 +32,8 @@ impl EntityType {
     pub const IN_AADHAAR: Self = Self(Cow::Borrowed("IN_AADHAAR"));
     /// An Italian fiscal code, found by [`ItFiscalCode`](crate::ItFiscalCode).
     pub const IT_FISCAL_CODE: Self = Self(Cow::Borrowed("IT_FISCAL_CODE"));
+    /// A Polish PESEL number, found by [`PlPesel`](crate::PlPesel).
+    pub const PL_PESEL: Self = Self(Cow::Borrowed("PL_PESEL"));
     /// A cryptocurrency address, found by [`Crypto`](crate::Crypto).
     pub const CRYPTO: Self = Self(Cow::Borrowed("CRYPTO"));
     /// A URL, found by [`Url`](crate::Url).

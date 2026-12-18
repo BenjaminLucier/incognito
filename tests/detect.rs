@@ -2,7 +2,7 @@
 
 use incognito::{
     CreditCard, Crypto, Detector, EmailAddress, EntityType, Finding, Iban, InAadhaar, IpAddress,
-    ItFiscalCode, MacAddress, Url, UsSsn, Uuid,
+    ItFiscalCode, MacAddress, PlPesel, Url, UsSsn, Uuid,
 };
 
 #[test]
@@ -570,6 +570,48 @@ fn does_not_find_things_that_are_not_italian_fiscal_codes() {
             Vec::<&str>::new(),
             "{text}"
         );
+    }
+}
+
+#[test]
+fn finds_polish_pesel_numbers() {
+    for (text, number) in [
+        // These are from Presidio's tests.
+        ("44051401458", "44051401458"),
+        ("My pesel is 44051401458.", "44051401458"),
+        ("02070803628", "02070803628"),
+        ("11111111116", "11111111116"),
+        // 29 February 2000, written as month 22.
+        ("00222901239", "00222901239"),
+    ] {
+        let findings = incognito::Engine::new().detect(text);
+        assert_eq!(findings.len(), 1, "{text}");
+        assert_eq!(findings[0].span.text(text), number);
+        assert_eq!(findings[0].entity, EntityType::PL_PESEL);
+    }
+}
+
+#[test]
+fn does_not_find_things_that_are_not_pesel_numbers() {
+    for text in [
+        // The check digit is wrong.
+        "44051401459",
+        "85040812345",
+        // Not a month or a day.
+        "1111321111",
+        "11110021111",
+        "90133101231",
+        // A date that doesn't exist, with the right check digit.
+        "92023001234",
+        "99022901237",
+        "87022901234",
+        // Too long or short, or with separators.
+        "4405140145",
+        "440514014588",
+        "11-11-11-11114",
+        "4405140145A",
+    ] {
+        assert_eq!(found(&PlPesel::new(), text), Vec::<&str>::new(), "{text}");
     }
 }
 
