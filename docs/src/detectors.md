@@ -8,6 +8,7 @@
 | `IP_ADDRESS` | IPv4 and IPv6 addresses | parsing | [IP addresses](detectors/ip-address.md) |
 | `MAC_ADDRESS` | network card addresses | pattern, not part of a longer chain | [MAC addresses](detectors/mac-address.md) |
 | `US_SSN` | US Social Security numbers | shape, never-issued numbers | [US Social Security numbers](detectors/us-ssn.md) |
+| `IN_AADHAAR` | Indian Aadhaar numbers | 12 digits, Verhoeff check digit | [Indian Aadhaar numbers](detectors/in-aadhaar.md) |
 | `PHONE_NUMBER` | telephone numbers | libphonenumber rules for the country | [Phone numbers](detectors/phone-number.md) |
 | `UUID` | universally unique identifiers | shape, version, variant | [UUIDs](detectors/uuid.md) |
 | `URL` | web addresses | scheme and host, or `www.` and a domain | [URLs](detectors/url.md) |

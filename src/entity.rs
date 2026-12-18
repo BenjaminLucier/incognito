@@ -28,6 +28,8 @@ impl EntityType {
     pub const MAC_ADDRESS: Self = Self(Cow::Borrowed("MAC_ADDRESS"));
     /// A US Social Security number, found by [`UsSsn`](crate::UsSsn).
     pub const US_SSN: Self = Self(Cow::Borrowed("US_SSN"));
+    /// An Indian Aadhaar number, found by [`InAadhaar`](crate::InAadhaar).
+    pub const IN_AADHAAR: Self = Self(Cow::Borrowed("IN_AADHAAR"));
     /// A cryptocurrency address, found by [`Crypto`](crate::Crypto).
     pub const CRYPTO: Self = Self(Cow::Borrowed("CRYPTO"));
     /// A URL, found by [`Url`](crate::Url).
