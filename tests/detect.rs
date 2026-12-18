@@ -1,8 +1,9 @@
 //! Detection: what the built-in detectors find, and how the engine resolves findings.
 
 use incognito::{
-    AuAbn, AuAcn, CreditCard, Crypto, Detector, EmailAddress, EntityType, EsNie, EsNif, Finding,
-    Iban, InAadhaar, IpAddress, ItFiscalCode, MacAddress, PlPesel, UkNhs, Url, UsSsn, Uuid,
+    AuAbn, AuAcn, AuTfn, CreditCard, Crypto, Detector, EmailAddress, EntityType, EsNie, EsNif,
+    Finding, Iban, InAadhaar, IpAddress, ItFiscalCode, MacAddress, PlPesel, UkNhs, Url, UsSsn,
+    Uuid,
 };
 
 #[test]
@@ -797,6 +798,38 @@ fn does_not_find_things_that_are_not_australian_company_numbers() {
         "005-499-981",
     ] {
         assert_eq!(found(&AuAcn::new(), text), Vec::<&str>::new(), "{text}");
+    }
+}
+
+#[test]
+fn finds_australian_tax_file_numbers() {
+    for (text, number) in [
+        // This is from Presidio's tests.
+        ("876 543 210", "876 543 210"),
+        ("TFN: 876 543 210.", "876 543 210"),
+    ] {
+        let findings = AuTfn::new().detect(text);
+        assert_eq!(findings.len(), 1, "{text}");
+        assert_eq!(findings[0].span.text(text), number);
+        assert_eq!(findings[0].entity, EntityType::AU_TFN);
+    }
+}
+
+#[test]
+fn does_not_find_things_that_are_not_australian_tax_file_numbers() {
+    for text in [
+        "824 753 557",
+        // Written together, which could be any nine digits.
+        "876543210",
+        "824753557",
+        // The wrong length, or splits.
+        "5282475355632",
+        "52824753556AF",
+        "51 824 753 5564",
+        "123 456\n789",
+        "876-543-210",
+    ] {
+        assert_eq!(found(&AuTfn::new(), text), Vec::<&str>::new(), "{text}");
     }
 }
 
