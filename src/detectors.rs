@@ -7,6 +7,7 @@ mod ip_address;
 mod mac_address;
 #[cfg(feature = "phone")]
 mod phone_number;
+mod url;
 mod us_ssn;
 mod uuid;
 
@@ -17,5 +18,6 @@ pub use ip_address::IpAddress;
 pub use mac_address::MacAddress;
 #[cfg(feature = "phone")]
 pub use phone_number::PhoneNumber;
+pub use url::Url;
 pub use us_ssn::UsSsn;
 pub use uuid::Uuid;

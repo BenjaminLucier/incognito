@@ -1,9 +1,93 @@
 //! Detection: what the built-in detectors find, and how the engine resolves findings.
 
 use incognito::{
-    CreditCard, Detector, EmailAddress, EntityType, Finding, Iban, IpAddress, MacAddress, UsSsn,
-    Uuid,
+    CreditCard, Detector, EmailAddress, EntityType, Finding, Iban, IpAddress, MacAddress, Url,
+    UsSsn, Uuid,
 };
+
+#[test]
+fn finds_urls_and_leaves_their_surroundings() {
+    let cases = [
+        (
+            "Go to https://example.com/a?b=c#d now",
+            "https://example.com/a?b=c#d",
+        ),
+        ("Go to HTTP://EXAMPLE.COM now.", "HTTP://EXAMPLE.COM"),
+        ("see https://example.com/docs.", "https://example.com/docs"),
+        ("(see https://example.com/a)", "https://example.com/a"),
+        (
+            "[a](https://example.com/a_(b))",
+            "https://example.com/a_(b)",
+        ),
+        ("\"https://example.com/\"", "https://example.com/"),
+        ("'https://example.com/x'", "https://example.com/x"),
+        ("<https://example.com/x>", "https://example.com/x"),
+        ("https://example.com, then", "https://example.com"),
+        ("https://example.com:8080/x", "https://example.com:8080/x"),
+        ("http://localhost:3000/", "http://localhost:3000/"),
+        ("http://[::1]:80/x", "http://[::1]:80/x"),
+        ("http://10.0.0.1/x", "http://10.0.0.1/x"),
+        (
+            "postgres://app:s3cret@db:5432/app",
+            "postgres://app:s3cret@db:5432/app",
+        ),
+        (
+            "https://bücher.example/straße",
+            "https://bücher.example/straße",
+        ),
+        (
+            "ssh://git@github.com/a/b.git",
+            "ssh://git@github.com/a/b.git",
+        ),
+        ("see www.example.com/x?y=1.", "www.example.com/x?y=1"),
+        ("see www2.example.co.uk", "www2.example.co.uk"),
+        (
+            "https://example.com/?e=jane@example.com",
+            "https://example.com/?e=jane@example.com",
+        ),
+    ];
+    for (text, expected) in cases {
+        let findings = Url::new().detect(text);
+        assert_eq!(findings.len(), 1, "{text}");
+        assert_eq!(findings[0].span.text(text), expected, "{text}");
+        assert_eq!(findings[0].entity, EntityType::URL);
+        assert_eq!(findings[0].score, 1.0);
+    }
+}
+
+#[test]
+fn leaves_what_only_looks_like_a_url() {
+    for text in [
+        "main.py and notes.md and setup.sh",
+        "example.com/docs",
+        "microsoft.com",
+        "www.microsoft",
+        "http://",
+        "see http://.",
+        "std::fmt::Display",
+        "a://b",
+        "mailto:jane@example.com",
+        "10:30 a.m. at 5.5.5",
+    ] {
+        assert_eq!(Url::new().detect(text), [], "{text}");
+    }
+}
+
+#[test]
+fn a_url_that_holds_other_data_is_redacted_whole() {
+    let engine = incognito::Engine::new();
+    for text in [
+        "https://example.com/?e=jane@example.com",
+        "http://10.0.0.1/admin",
+        "https://example.com/u/550e8400-e29b-41d4-a716-446655440000",
+        "https://user:pw@example.com/x",
+    ] {
+        let findings = engine.detect(text);
+        assert_eq!(findings.len(), 1, "{text}");
+        assert_eq!(findings[0].entity, EntityType::URL, "{text}");
+        assert_eq!(findings[0].span.text(text), text, "{text}");
+    }
+}
 
 #[test]
 fn finds_uuids_with_their_spans_and_leaves_other_hex_alone() {

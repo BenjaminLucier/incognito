@@ -26,7 +26,7 @@ Behaviour was compared with the expected results in Presidio's tests; Presidio i
 | `NRP` (nationality, religion, politics) | Not built |
 | `PERSON` | Not built |
 | `PHONE_NUMBER` | [Differs](detectors/phone-number.md#differences-from-presidio) |
-| `URL` | Not built |
+| `URL` | [Differs](detectors/url.md#differences-from-presidio) |
 | `UUID` | [Differs](detectors/uuid.md#differences-from-presidio) |
 
 ## Country and medical entities
