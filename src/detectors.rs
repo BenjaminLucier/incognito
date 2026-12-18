@@ -2,6 +2,7 @@
 
 mod au_abn;
 mod au_acn;
+mod au_medicare;
 mod au_tfn;
 mod credit_card;
 mod crypto;
@@ -23,6 +24,7 @@ mod uuid;
 
 pub use au_abn::AuAbn;
 pub use au_acn::AuAcn;
+pub use au_medicare::AuMedicare;
 pub use au_tfn::AuTfn;
 pub use credit_card::CreditCard;
 pub use crypto::Crypto;

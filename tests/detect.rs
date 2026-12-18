@@ -1,9 +1,9 @@
 //! Detection: what the built-in detectors find, and how the engine resolves findings.
 
 use incognito::{
-    AuAbn, AuAcn, AuTfn, CreditCard, Crypto, Detector, EmailAddress, EntityType, EsNie, EsNif,
-    Finding, Iban, InAadhaar, IpAddress, ItFiscalCode, MacAddress, PlPesel, UkNhs, Url, UsSsn,
-    Uuid,
+    AuAbn, AuAcn, AuMedicare, AuTfn, CreditCard, Crypto, Detector, EmailAddress, EntityType, EsNie,
+    EsNif, Finding, Iban, InAadhaar, IpAddress, ItFiscalCode, MacAddress, PlPesel, UkNhs, Url,
+    UsSsn, Uuid,
 };
 
 #[test]
@@ -830,6 +830,44 @@ fn does_not_find_things_that_are_not_australian_tax_file_numbers() {
         "876-543-210",
     ] {
         assert_eq!(found(&AuTfn::new(), text), Vec::<&str>::new(), "{text}");
+    }
+}
+
+#[test]
+fn finds_australian_medicare_numbers() {
+    for (text, number) in [
+        // This is from Presidio's tests.
+        ("2123 45670 1", "2123 45670 1"),
+        ("Medicare: 2123 45670 1.", "2123 45670 1"),
+    ] {
+        let findings = AuMedicare::new().detect(text);
+        assert_eq!(findings.len(), 1, "{text}");
+        assert_eq!(findings[0].span.text(text), number);
+        assert_eq!(findings[0].entity, EntityType::AU_MEDICARE);
+    }
+}
+
+#[test]
+fn does_not_find_things_that_are_not_australian_medicare_numbers() {
+    for text in [
+        "2123 25870 1",
+        // Written together, which could be any ten digits.
+        "2123456701",
+        "2123258701",
+        // The first digit, or the card number, is wrong.
+        "1123 45670 1",
+        "2123 45670 0",
+        // The wrong length, or splits.
+        "212345670221",
+        "2123456702AF",
+        "123 456\n789",
+        "2123-45670-1",
+    ] {
+        assert_eq!(
+            found(&AuMedicare::new(), text),
+            Vec::<&str>::new(),
+            "{text}"
+        );
     }
 }
 

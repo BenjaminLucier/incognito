@@ -23,6 +23,7 @@
   - [Australian business numbers](detectors/au-abn.md)
   - [Australian company numbers](detectors/au-acn.md)
   - [Australian tax file numbers](detectors/au-tfn.md)
+  - [Australian Medicare numbers](detectors/au-medicare.md)
   - [Phone numbers](detectors/phone-number.md)
   - [UUIDs](detectors/uuid.md)
   - [URLs](detectors/url.md)
