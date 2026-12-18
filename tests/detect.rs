@@ -23,6 +23,41 @@ fn finds_the_whole_of_an_internationalized_domain() {
 }
 
 #[test]
+fn finds_the_whole_of_an_address_with_other_characters() {
+    for address in [
+        "o'brien@example.com",
+        "o’brien@example.com",
+        "josé@example.com",
+        "jose\u{301}@example.com", // the accent as a separate character
+        "jane@bücher.de",
+        "иван@почта.рф",
+        "_jane@example.com",
+        "a!b#c$d&e*f~g@example.com",
+    ] {
+        let text = format!("to {address}, thanks");
+        assert_eq!(found(&EmailAddress::new(), &text), [address]);
+    }
+}
+
+#[test]
+fn leaves_the_text_around_an_address() {
+    for text in [
+        "email=jane@example.com",
+        "'jane@example.com'",
+        "**jane@example.com**",
+        "<jane@example.com>",
+        "/to/jane@example.com?x=1",
+        "jane@example.com谢谢",
+    ] {
+        assert_eq!(
+            found(&EmailAddress::new(), text),
+            ["jane@example.com"],
+            "{text}"
+        );
+    }
+}
+
+#[test]
 fn does_not_find_things_that_are_not_email_addresses() {
     let text = "not-an-email@ @example.com user@localhost a@b.c @example.co.uk";
     assert_eq!(EmailAddress::new().detect(text), Vec::<Finding>::new());
