@@ -20,7 +20,7 @@ household, and having no actual knowledge that what is left could identify them.
 | G | Social security numbers | Yes, with [limits](detectors/us-ssn.md#when-it-fails) |
 | H | Medical record numbers | No |
 | I | Health plan beneficiary numbers | No |
-| J | Account numbers | Partly: payment cards and IBANs only |
+| J | Account numbers | Partly: payment cards, IBANs and [Bitcoin addresses](detectors/crypto.md) only |
 | K | Certificate and license numbers | No |
 | L | Vehicle identifiers, including license plates | No |
 | M | Device identifiers and serial numbers | Partly: [MAC addresses](detectors/mac-address.md) only |

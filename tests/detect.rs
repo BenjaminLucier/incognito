@@ -1,9 +1,55 @@
 //! Detection: what the built-in detectors find, and how the engine resolves findings.
 
 use incognito::{
-    CreditCard, Detector, EmailAddress, EntityType, Finding, Iban, IpAddress, MacAddress, Url,
-    UsSsn, Uuid,
+    CreditCard, Crypto, Detector, EmailAddress, EntityType, Finding, Iban, IpAddress, MacAddress,
+    Url, UsSsn, Uuid,
 };
+
+#[test]
+fn finds_bitcoin_addresses_whose_checksum_is_right() {
+    let valid = [
+        "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa",
+        // Many leading ones: the version byte and a hash of zeros.
+        "1111111111111111111114oLvT2",
+        "16Yeky6GMjeNkAiNcBY7ZhrLoMSgg1BoyZ",
+        "3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy",
+        "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq",
+        "BC1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KV8F3T4",
+        "bc1qrp33g0q5c5txsp9arysrx4k6zdkfs4nce4xj0gdcccefvpysxf3qccfmv3",
+        "bc1p5d7rjq7g6rdk2yhzks9smlaqtedr4dekq08ge8ztwac72sfr9rusxg3297",
+        "bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqzk5jj0",
+    ];
+    for address in valid {
+        let text = format!("Send to {address}, then bitcoin:{address}?amount=1.");
+        let findings = Crypto::new().detect(&text);
+        let found: Vec<_> = findings.iter().map(|f| f.span.text(&text)).collect();
+        assert_eq!(found, [address, address], "{address}");
+        assert_eq!(findings[0].entity, EntityType::CRYPTO);
+        assert_eq!(findings[0].score, 1.0);
+    }
+}
+
+#[test]
+fn leaves_strings_that_only_look_like_bitcoin_addresses() {
+    for text in [
+        // The last character is changed, or one is added.
+        "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNb",
+        "16Yeky6GMjeNkAiNcBY7ZhrLoMSgg1BoyZ2",
+        // A different network's version byte.
+        "mipcBbFg9gMiCh81Kj8tqqdgoZub1ZJRfn",
+        // Mixed case, a wrong checksum, a Bech32m checksum on a version 0 address.
+        "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdQ",
+        "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdp",
+        "bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqh2y7hd",
+        // A test network.
+        "tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx",
+        // Other things that are long and made of letters and digits.
+        "8f953371d3e85eddb89b05ed6b9e680791055315c73e1025ab5dba7bb2aee189",
+        "x1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa",
+    ] {
+        assert_eq!(Crypto::new().detect(text), [], "{text}");
+    }
+}
 
 #[test]
 fn finds_urls_and_leaves_their_surroundings() {

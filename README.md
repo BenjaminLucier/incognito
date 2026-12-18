@@ -58,7 +58,7 @@ assert_eq!(cleaned, "Mail <EMAIL_ADDRESS>");
 ```
 
 It finds email addresses, payment cards, IBANs, IP addresses, MAC addresses, US Social Security
-numbers, phone numbers, UUIDs and URLs.
+numbers, phone numbers, UUIDs, URLs and Bitcoin addresses.
 **[The book](https://benjaminlucier.github.io/incognito/)** covers how each detector works, what it
 misses, and how it compares with [Microsoft Presidio](https://github.com/microsoft/presidio) and
 HIPAA Safe Harbor. The API is on [docs.rs](https://docs.rs/incognito).

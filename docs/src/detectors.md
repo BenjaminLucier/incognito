@@ -11,8 +11,9 @@
 | `PHONE_NUMBER` | telephone numbers | libphonenumber rules for the country | [Phone numbers](detectors/phone-number.md) |
 | `UUID` | universally unique identifiers | shape, version, variant | [UUIDs](detectors/uuid.md) |
 | `URL` | web addresses | scheme and host, or `www.` and a domain | [URLs](detectors/url.md) |
+| `CRYPTO` | Bitcoin addresses | base58 and Bech32 checksums | [Cryptocurrency addresses](detectors/crypto.md) |
 
-All nine are on in `Engine::new`; `PHONE_NUMBER` needs the `phone` feature, which is on by
+All ten are on in `Engine::new`; `PHONE_NUMBER` needs the `phone` feature, which is on by
 default. The entity type names are Presidio's.
 
 A detector looks for a shape and then checks it. The check is what keeps ordinary text unchanged:

@@ -18,7 +18,7 @@ Behaviour was compared with the expected results in Presidio's tests; Presidio i
 | `IBAN_CODE` | [Differs](detectors/iban.md#differences-from-presidio) |
 | `IP_ADDRESS` | [Differs](detectors/ip-address.md#differences-from-presidio) |
 | `MAC_ADDRESS` | [Differs](detectors/mac-address.md#differences-from-presidio) |
-| `CRYPTO` | Not built |
+| `CRYPTO` | [Differs](detectors/crypto.md#differences-from-presidio) |
 | `DATE_TIME` | Not built |
 | `GEO_COORDINATES` | Not built |
 | `LOCATION` | Not built |
