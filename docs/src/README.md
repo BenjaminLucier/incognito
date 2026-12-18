@@ -5,7 +5,7 @@ redacts it. It is for text on its way somewhere it shouldn't carry that data: ag
 and the inputs of machine learning pipelines. It runs on your own machine, so the text isn't sent
 to anyone to be checked.
 
-It finds [email addresses, payment cards, IBANs, IP addresses, MAC addresses, US Social Security numbers, phone numbers, UUIDs, URLs and Bitcoin addresses](detectors.md).
+It finds [email addresses, payment cards, phone numbers, national identity numbers and more](detectors.md).
 
 > [!WARNING]
 > `incognito` helps with one technical step: finding and removing some kinds of personal data in
