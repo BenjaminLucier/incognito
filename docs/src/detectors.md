@@ -8,8 +8,10 @@
 | `IP_ADDRESS` | IPv4 and IPv6 addresses | parsing | [IP addresses](detectors/ip-address.md) |
 | `MAC_ADDRESS` | network card addresses | pattern, not part of a longer chain | [MAC addresses](detectors/mac-address.md) |
 | `US_SSN` | US Social Security numbers | shape, never-issued numbers | [US Social Security numbers](detectors/us-ssn.md) |
+| `PHONE_NUMBER` | telephone numbers | libphonenumber rules for the country | [Phone numbers](detectors/phone-number.md) |
 
-All six are on in `Engine::new`. The entity type names are Presidio's.
+All seven are on in `Engine::new`; `PHONE_NUMBER` needs the `phone` feature, which is on by
+default. The entity type names are Presidio's.
 
 A detector looks for a shape and then checks it. The check is what keeps ordinary text unchanged:
 a redactor that rewrites a build number is worse than one that misses a rare format. Each page

@@ -15,9 +15,17 @@
 //!
 //! It detects [`EMAIL_ADDRESS`](EntityType::EMAIL_ADDRESS),
 //! [`CREDIT_CARD`](EntityType::CREDIT_CARD), [`IBAN_CODE`](EntityType::IBAN_CODE),
-//! [`IP_ADDRESS`](EntityType::IP_ADDRESS), [`MAC_ADDRESS`](EntityType::MAC_ADDRESS) and
-//! [`US_SSN`](EntityType::US_SSN), and redaction is one-way. More detectors, custom detectors through [`Detector`], and other
-//! strategies build on the same engine.
+//! [`IP_ADDRESS`](EntityType::IP_ADDRESS), [`MAC_ADDRESS`](EntityType::MAC_ADDRESS),
+//! [`US_SSN`](EntityType::US_SSN) and, with the `phone` feature,
+//! [`PHONE_NUMBER`](EntityType::PHONE_NUMBER). Redaction is one-way. More detectors, custom
+//! detectors through [`Detector`], and other strategies build on the same engine.
+//!
+//! # Features
+//!
+//! - `cli` (default): the `incognito` command.
+//! - `phone` (default): the [`PhoneNumber`] detector, which adds about 70 crates to a build. Turn
+//!   it off, with `cli`, using `default-features = false`.
+#![cfg_attr(docsrs, feature(doc_cfg))]
 
 mod detector;
 mod detectors;
@@ -28,6 +36,9 @@ mod redact;
 mod span;
 
 pub use detector::Detector;
+#[cfg(feature = "phone")]
+#[cfg_attr(docsrs, doc(cfg(feature = "phone")))]
+pub use detectors::PhoneNumber;
 pub use detectors::{CreditCard, EmailAddress, Iban, IpAddress, MacAddress, UsSsn};
 pub use engine::Engine;
 pub use entity::EntityType;

@@ -14,7 +14,7 @@ household, and having no actual knowledge that what is left could identify them.
 | A | Names | No |
 | B | Geographic subdivisions smaller than a state | No |
 | C | Dates (except year) and ages over 89 | No |
-| D | Telephone numbers | No |
+| D | Telephone numbers | Yes, with [limits](detectors/phone-number.md#when-it-fails) |
 | E | Fax numbers | No |
 | F | Email addresses | Yes, with [limits](detectors/email.md#when-it-fails) |
 | G | Social security numbers | Yes, with [limits](detectors/us-ssn.md#when-it-fails) |

@@ -25,7 +25,7 @@ Behaviour was compared with the expected results in Presidio's tests; Presidio i
 | `MEDICAL_LICENSE` | Not built |
 | `NRP` (nationality, religion, politics) | Not built |
 | `PERSON` | Not built |
-| `PHONE_NUMBER` | Not built |
+| `PHONE_NUMBER` | [Differs](detectors/phone-number.md#differences-from-presidio) |
 | `URL` | Not built |
 | `UUID` | Not built |
 
