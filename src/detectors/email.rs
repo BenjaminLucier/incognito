@@ -6,8 +6,12 @@ use crate::{Detector, EntityType, Finding, Span};
 
 /// Finds email addresses such as `jane.doe+alerts@example.co.uk`.
 ///
-/// The pattern is ASCII and requires a dot in the domain and a TLD of at least two letters or an
-/// internationalized one (`xn--p1ai`), which keeps it to addresses that are almost certainly email rather than a word followed by an `@`.
+/// Letters in any script are accepted, and the part before the `@` may also hold `. _ % + - ' ! #
+/// $ & * ~`. The domain needs a dot and ends in at least two letters or an internationalized
+/// (`xn--`) name.
+///
+/// Presidio also allows `= / ? ^ { | }` and a backtick, and a quote mark first. This detector does
+/// not, so that the `email=` of `email=jane@example.com` and the quotes around an address stay.
 ///
 /// ```
 /// use incognito::{Detector, EmailAddress, EntityType};
@@ -47,9 +51,12 @@ impl Detector for EmailAddress {
     }
 }
 
+// An ASCII ending stops at the next letter of another script, as in text written without spaces.
 static EMAIL: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(
-        r"(?i-u)\b[a-z0-9][a-z0-9._%+\-]*@(?:[a-z0-9](?:[a-z0-9\-]{0,61}[a-z0-9])?\.)+(?:xn--[a-z0-9\-]*[a-z0-9]|[a-z]{2,})\b",
-    )
+    Regex::new(concat!(
+        r"(?i)\b\w[\w.%+\-'’!#$&*~]*@",
+        r"(?:[^\W_](?:[\w\-]*[^\W_])?\.)+",
+        r"(?:xn--[a-z0-9\-]*[a-z0-9](?-u:\b)|[a-z]{2,}(?-u:\b)|[[\p{L}\p{M}]--[a-z]]{2,}\b)",
+    ))
     .expect("the email address pattern is valid")
 });
