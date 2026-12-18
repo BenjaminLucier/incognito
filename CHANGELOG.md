@@ -5,6 +5,12 @@ All notable changes to this project are documented here. The format is based on
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.0.12](https://github.com/BenjaminLucier/incognito/compare/v0.0.11...v0.0.12) - 2026-12-18
+
+### Added
+
+- Detect URLs ([#24](https://github.com/BenjaminLucier/incognito/pull/24))
+
 ## [0.0.11](https://github.com/BenjaminLucier/incognito/compare/v0.0.10...v0.0.11) - 2026-12-18
 
 ### Added
