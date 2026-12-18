@@ -5,6 +5,12 @@ All notable changes to this project are documented here. The format is based on
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.0.13](https://github.com/BenjaminLucier/incognito/compare/v0.0.12...v0.0.13) - 2026-12-18
+
+### Added
+
+- Detect Bitcoin addresses ([#26](https://github.com/BenjaminLucier/incognito/pull/26))
+
 ## [0.0.12](https://github.com/BenjaminLucier/incognito/compare/v0.0.11...v0.0.12) - 2026-12-18
 
 ### Added
