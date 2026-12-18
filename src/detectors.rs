@@ -8,6 +8,7 @@ mod mac_address;
 #[cfg(feature = "phone")]
 mod phone_number;
 mod us_ssn;
+mod uuid;
 
 pub use credit_card::CreditCard;
 pub use email::EmailAddress;
@@ -17,3 +18,4 @@ pub use mac_address::MacAddress;
 #[cfg(feature = "phone")]
 pub use phone_number::PhoneNumber;
 pub use us_ssn::UsSsn;
+pub use uuid::Uuid;

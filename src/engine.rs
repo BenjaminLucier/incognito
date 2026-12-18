@@ -2,7 +2,7 @@
 use crate::PhoneNumber;
 use crate::{
     CreditCard, Detector, EmailAddress, Finding, Iban, IpAddress, MacAddress, Strategy, UsSsn,
-    redact,
+    Uuid, redact,
 };
 
 /// A set of [`Detector`]s that finds personal data in text.
@@ -36,6 +36,7 @@ impl Engine {
                 Box::new(IpAddress::new()),
                 Box::new(MacAddress::new()),
                 Box::new(UsSsn::new()),
+                Box::new(Uuid::new()),
                 #[cfg(feature = "phone")]
                 Box::new(PhoneNumber::new()),
             ],
