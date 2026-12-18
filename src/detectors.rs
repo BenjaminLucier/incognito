@@ -6,6 +6,7 @@ mod email;
 mod iban;
 mod in_aadhaar;
 mod ip_address;
+mod it_fiscal_code;
 mod mac_address;
 #[cfg(feature = "phone")]
 mod phone_number;
@@ -19,6 +20,7 @@ pub use email::EmailAddress;
 pub use iban::Iban;
 pub use in_aadhaar::InAadhaar;
 pub use ip_address::IpAddress;
+pub use it_fiscal_code::ItFiscalCode;
 pub use mac_address::MacAddress;
 #[cfg(feature = "phone")]
 pub use phone_number::PhoneNumber;

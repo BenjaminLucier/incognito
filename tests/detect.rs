@@ -2,7 +2,7 @@
 
 use incognito::{
     CreditCard, Crypto, Detector, EmailAddress, EntityType, Finding, Iban, InAadhaar, IpAddress,
-    MacAddress, Url, UsSsn, Uuid,
+    ItFiscalCode, MacAddress, Url, UsSsn, Uuid,
 };
 
 #[test]
@@ -525,6 +525,51 @@ fn does_not_find_things_that_are_not_aadhaar_numbers() {
         "312345678909.5",
     ] {
         assert_eq!(found(&InAadhaar::new(), text), Vec::<&str>::new(), "{text}");
+    }
+}
+
+#[test]
+fn finds_italian_fiscal_codes() {
+    for (text, code) in [
+        ("RSSMRA85T10A562S", "RSSMRA85T10A562S"),
+        ("rssmra85t10a562s", "rssmra85t10a562s"),
+        ("RSSMRA85T50A562W", "RSSMRA85T50A562W"),
+        // Presidio's test code, with the check letter that is right for it.
+        ("AAAAAA00B11C333Y", "AAAAAA00B11C333Y"),
+        ("Codice fiscale: RSSMRA85T10A562S.", "RSSMRA85T10A562S"),
+    ] {
+        let findings = incognito::Engine::new().detect(text);
+        assert_eq!(findings.len(), 1, "{text}");
+        assert_eq!(findings[0].span.text(text), code);
+        assert_eq!(findings[0].entity, EntityType::IT_FISCAL_CODE);
+    }
+}
+
+#[test]
+fn does_not_find_things_that_are_not_italian_fiscal_codes() {
+    for text in [
+        // The check letter is wrong.
+        "AAAAAA00B11C333N",
+        "RSSMRA85T10A562X",
+        // Not a month, or a day the month doesn't have.
+        "RSSMRA85F10A562S",
+        "RSSMRA85T00A562S",
+        "RSSMRA85T32A562S",
+        "RSSMRA85T72A562S",
+        // Not a town code.
+        "RSSMRA85T10N562S",
+        "A55AAA00B11C333N",
+        "AAAAAA - 00B11C333N",
+        // Too long or short.
+        "RSSMRA85T10A562SX",
+        "RSSMRA85T10A562",
+        "internationalization",
+    ] {
+        assert_eq!(
+            found(&ItFiscalCode::new(), text),
+            Vec::<&str>::new(),
+            "{text}"
+        );
     }
 }
 
