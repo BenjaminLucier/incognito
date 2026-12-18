@@ -34,6 +34,8 @@ impl EntityType {
     pub const IT_FISCAL_CODE: Self = Self(Cow::Borrowed("IT_FISCAL_CODE"));
     /// A Polish PESEL number, found by [`PlPesel`](crate::PlPesel).
     pub const PL_PESEL: Self = Self(Cow::Borrowed("PL_PESEL"));
+    /// A Spanish NIF, found by [`EsNif`](crate::EsNif).
+    pub const ES_NIF: Self = Self(Cow::Borrowed("ES_NIF"));
     /// A cryptocurrency address, found by [`Crypto`](crate::Crypto).
     pub const CRYPTO: Self = Self(Cow::Borrowed("CRYPTO"));
     /// A URL, found by [`Url`](crate::Url).

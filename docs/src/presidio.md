@@ -41,3 +41,4 @@ Africa, Thailand, Turkey and Germany, and a group of medical terms. Of these, th
 | `IN_AADHAAR` | [Differs](detectors/in-aadhaar.md#differences-from-presidio) |
 | `IT_FISCAL_CODE` | [Differs](detectors/it-fiscal-code.md#differences-from-presidio) |
 | `PL_PESEL` | [Differs](detectors/pl-pesel.md#differences-from-presidio) |
+| `ES_NIF` | [Differs](detectors/es-nif.md#differences-from-presidio) |

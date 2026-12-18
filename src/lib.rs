@@ -39,7 +39,7 @@ pub use detector::Detector;
 #[cfg_attr(docsrs, doc(cfg(feature = "phone")))]
 pub use detectors::PhoneNumber;
 pub use detectors::{
-    CreditCard, Crypto, EmailAddress, Iban, InAadhaar, IpAddress, ItFiscalCode, MacAddress,
+    CreditCard, Crypto, EmailAddress, EsNif, Iban, InAadhaar, IpAddress, ItFiscalCode, MacAddress,
     PlPesel, Url, UsSsn, Uuid,
 };
 pub use engine::Engine;
