@@ -1,5 +1,6 @@
 use crate::{
-    CreditCard, Detector, EmailAddress, Finding, Iban, IpAddress, MacAddress, Strategy, redact,
+    CreditCard, Detector, EmailAddress, Finding, Iban, IpAddress, MacAddress, Strategy, UsSsn,
+    redact,
 };
 
 /// A set of [`Detector`]s that finds personal data in text.
@@ -31,6 +32,7 @@ impl Engine {
                 Box::new(Iban::new()),
                 Box::new(IpAddress::new()),
                 Box::new(MacAddress::new()),
+                Box::new(UsSsn::new()),
             ],
         }
     }

@@ -26,6 +26,8 @@ impl EntityType {
     pub const IP_ADDRESS: Self = Self(Cow::Borrowed("IP_ADDRESS"));
     /// A network card's MAC address, found by [`MacAddress`](crate::MacAddress).
     pub const MAC_ADDRESS: Self = Self(Cow::Borrowed("MAC_ADDRESS"));
+    /// A US Social Security number, found by [`UsSsn`](crate::UsSsn).
+    pub const US_SSN: Self = Self(Cow::Borrowed("US_SSN"));
 
     /// An entity kind named `name`, such as `"CUSTOMER_ID"`.
     ///

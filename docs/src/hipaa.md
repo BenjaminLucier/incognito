@@ -17,7 +17,7 @@ household, and having no actual knowledge that what is left could identify them.
 | D | Telephone numbers | No |
 | E | Fax numbers | No |
 | F | Email addresses | Yes, with [limits](detectors/email.md#when-it-fails) |
-| G | Social security numbers | No |
+| G | Social security numbers | Yes, with [limits](detectors/us-ssn.md#when-it-fails) |
 | H | Medical record numbers | No |
 | I | Health plan beneficiary numbers | No |
 | J | Account numbers | Partly: payment cards and IBANs only |
