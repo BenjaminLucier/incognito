@@ -28,6 +28,8 @@ impl EntityType {
     pub const MAC_ADDRESS: Self = Self(Cow::Borrowed("MAC_ADDRESS"));
     /// A US Social Security number, found by [`UsSsn`](crate::UsSsn).
     pub const US_SSN: Self = Self(Cow::Borrowed("US_SSN"));
+    /// A telephone number, found by [`PhoneNumber`](crate::PhoneNumber) (the `phone` feature).
+    pub const PHONE_NUMBER: Self = Self(Cow::Borrowed("PHONE_NUMBER"));
 
     /// An entity kind named `name`, such as `"CUSTOMER_ID"`.
     ///

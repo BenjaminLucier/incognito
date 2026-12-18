@@ -20,6 +20,9 @@ The library, without the command's dependencies:
 cargo add incognito --no-default-features
 ```
 
+That leaves out phone numbers too, which come from a `phone` feature that adds about 70 crates.
+Add `--features phone` for them.
+
 ## The command
 
 It reads standard input, or a file given as its argument, and writes the redacted text to standard

@@ -14,6 +14,7 @@
   - [IP addresses](detectors/ip-address.md)
   - [MAC addresses](detectors/mac-address.md)
   - [US Social Security numbers](detectors/us-ssn.md)
+  - [Phone numbers](detectors/phone-number.md)
 
 # Coverage
 

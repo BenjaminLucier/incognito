@@ -4,6 +4,47 @@ use incognito::{
     CreditCard, Detector, EmailAddress, EntityType, Finding, Iban, IpAddress, MacAddress, UsSsn,
 };
 
+#[cfg(feature = "phone")]
+#[test]
+fn finds_telephone_numbers_with_their_spans() {
+    let text = "Call (415) 555-0132 or +44 20 7946 0958; é 020 7946 0958.";
+    let findings = incognito::PhoneNumber::new().detect(text);
+    let found: Vec<_> = findings.iter().map(|f| f.span.text(text)).collect();
+    assert_eq!(
+        found,
+        ["(415) 555-0132", "+44 20 7946 0958", "020 7946 0958"]
+    );
+    assert_eq!(findings[0].entity, EntityType::PHONE_NUMBER);
+    assert_eq!(findings[0].detector, "phone_number");
+    assert!(findings[0].score < 1.0);
+}
+
+#[cfg(feature = "phone")]
+#[test]
+fn leaves_other_numbers_alone_and_lets_other_detectors_win() {
+    let engine = incognito::Engine::new();
+    for text in [
+        "built 2026-12-18 at 14:03:22",
+        "timestamp 1766102400000",
+        "version 4.8.0-rc1 released",
+        "id 20261218143022",
+        "total 1,234,567.89 USD",
+    ] {
+        assert_eq!(engine.detect(text), [], "{text}");
+    }
+    // Other detectors score higher where a number is also one of theirs.
+    for (text, entity) in [
+        ("4111 1111 1111 1111", EntityType::CREDIT_CARD),
+        ("219-09-9999", EntityType::US_SSN),
+        ("10.0.0.1", EntityType::IP_ADDRESS),
+        ("GB82 WEST 1234 5698 7654 32", EntityType::IBAN_CODE),
+    ] {
+        let findings = engine.detect(text);
+        assert_eq!(findings.len(), 1, "{text}");
+        assert_eq!(findings[0].entity, entity, "{text}");
+    }
+}
+
 #[test]
 fn finds_an_email_address_with_its_span() {
     let text = "Write to jane.doe+alerts@example.co.uk or jane@example.com.";

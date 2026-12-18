@@ -36,6 +36,9 @@ For the library, without the command's dependencies:
 cargo add incognito --no-default-features
 ```
 
+That leaves out phone numbers too, which come from a `phone` feature that adds about 70 crates.
+Add `--features phone` for them.
+
 One crate is both the library and the command, which is its default `cli` feature. A program that
 only uses the library turns it off and doesn't compile clap or the terminal crates. The library is
 documented on [docs.rs](https://docs.rs/incognito).
@@ -54,8 +57,8 @@ let cleaned = Engine::new().redact("Mail jane@example.com", &Strategy::Replace);
 assert_eq!(cleaned, "Mail <EMAIL_ADDRESS>");
 ```
 
-It finds email addresses, payment cards, IBANs, IP addresses, MAC addresses and US Social
-Security numbers.
+It finds email addresses, payment cards, IBANs, IP addresses, MAC addresses, US Social Security
+numbers and phone numbers.
 **[The book](https://benjaminlucier.github.io/incognito/)** covers how each detector works, what it
 misses, and how it compares with [Microsoft Presidio](https://github.com/microsoft/presidio) and
 HIPAA Safe Harbor. The API is on [docs.rs](https://docs.rs/incognito).

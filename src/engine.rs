@@ -1,3 +1,5 @@
+#[cfg(feature = "phone")]
+use crate::PhoneNumber;
 use crate::{
     CreditCard, Detector, EmailAddress, Finding, Iban, IpAddress, MacAddress, Strategy, UsSsn,
     redact,
@@ -22,7 +24,8 @@ pub struct Engine {
 }
 
 impl Engine {
-    /// An engine with every built-in detector.
+    /// An engine with every built-in detector. The telephone number detector is included with the
+    /// `phone` feature.
     #[must_use]
     pub fn new() -> Self {
         Self {
@@ -33,6 +36,8 @@ impl Engine {
                 Box::new(IpAddress::new()),
                 Box::new(MacAddress::new()),
                 Box::new(UsSsn::new()),
+                #[cfg(feature = "phone")]
+                Box::new(PhoneNumber::new()),
             ],
         }
     }

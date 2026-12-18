@@ -5,6 +5,8 @@ mod email;
 mod iban;
 mod ip_address;
 mod mac_address;
+#[cfg(feature = "phone")]
+mod phone_number;
 mod us_ssn;
 
 pub use credit_card::CreditCard;
@@ -12,4 +14,6 @@ pub use email::EmailAddress;
 pub use iban::Iban;
 pub use ip_address::IpAddress;
 pub use mac_address::MacAddress;
+#[cfg(feature = "phone")]
+pub use phone_number::PhoneNumber;
 pub use us_ssn::UsSsn;
