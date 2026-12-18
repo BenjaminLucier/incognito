@@ -15,6 +15,7 @@
 | `UK_NHS` | UK National Health Service numbers | 3-3-4 groups, mod 11 check digit | [UK NHS numbers](detectors/uk-nhs.md) |
 | `ES_NIE` | Spanish foreigner identity numbers (NIE) | X, Y or Z, 7 digits, check letter | [Spanish NIEs](detectors/es-nie.md) |
 | `AU_ABN` | Australian business numbers (ABN) | 11 digits, mod 89 | [Australian business numbers](detectors/au-abn.md) |
+| `AU_ACN` | Australian company numbers (ACN) | 3-3-3 groups, check digit | [Australian company numbers](detectors/au-acn.md) |
 | `PHONE_NUMBER` | telephone numbers | libphonenumber rules for the country | [Phone numbers](detectors/phone-number.md) |
 | `UUID` | universally unique identifiers | shape, version, variant | [UUIDs](detectors/uuid.md) |
 | `URL` | web addresses | scheme and host, or `www.` and a domain | [URLs](detectors/url.md) |
