@@ -1,7 +1,7 @@
 //! Detection: what the built-in detectors find, and how the engine resolves findings.
 
 use incognito::{
-    CreditCard, Crypto, Detector, EmailAddress, EntityType, EsNif, Finding, Iban, InAadhaar,
+    CreditCard, Crypto, Detector, EmailAddress, EntityType, EsNie, EsNif, Finding, Iban, InAadhaar,
     IpAddress, ItFiscalCode, MacAddress, PlPesel, UkNhs, Url, UsSsn, Uuid,
 };
 
@@ -696,6 +696,42 @@ fn an_nhs_number_that_is_also_a_phone_number_is_an_nhs_number() {
     let findings = incognito::Engine::new().detect("Call 401-023-2137");
     assert_eq!(findings.len(), 1);
     assert_eq!(findings[0].entity, EntityType::UK_NHS);
+}
+
+#[test]
+fn finds_spanish_nies() {
+    for (text, number) in [
+        // These are from Presidio's tests.
+        ("Z8078221M", "Z8078221M"),
+        ("X9613851N", "X9613851N"),
+        ("Y8063915Z", "Y8063915Z"),
+        ("Y8063915-Z", "Y8063915-Z"),
+        ("Mi NIE es X9613851N", "X9613851N"),
+        ("Z8078221M en mi NIE", "Z8078221M"),
+        ("x9613851n", "x9613851n"),
+        ("z8078221m", "z8078221m"),
+    ] {
+        let findings = incognito::Engine::new().detect(text);
+        assert_eq!(findings.len(), 1, "{text}");
+        assert_eq!(findings[0].span.text(text), number);
+        assert_eq!(findings[0].entity, EntityType::ES_NIE);
+    }
+}
+
+#[test]
+fn does_not_find_things_that_are_not_spanish_nies() {
+    for text in [
+        // The letter is wrong, in either case.
+        "Y8063915Q",
+        "x9613851q",
+        // Too short, or the wrong first letter.
+        "Y806391Q",
+        "58063915Q",
+        "W8063915Q",
+        "X96138512N",
+    ] {
+        assert_eq!(found(&EsNie::new(), text), Vec::<&str>::new(), "{text}");
+    }
 }
 
 #[test]

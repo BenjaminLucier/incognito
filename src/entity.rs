@@ -38,6 +38,8 @@ impl EntityType {
     pub const ES_NIF: Self = Self(Cow::Borrowed("ES_NIF"));
     /// A UK National Health Service number, found by [`UkNhs`](crate::UkNhs).
     pub const UK_NHS: Self = Self(Cow::Borrowed("UK_NHS"));
+    /// A Spanish foreigner identity number, found by [`EsNie`](crate::EsNie).
+    pub const ES_NIE: Self = Self(Cow::Borrowed("ES_NIE"));
     /// A cryptocurrency address, found by [`Crypto`](crate::Crypto).
     pub const CRYPTO: Self = Self(Cow::Borrowed("CRYPTO"));
     /// A URL, found by [`Url`](crate::Url).
