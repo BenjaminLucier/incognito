@@ -3,8 +3,8 @@ use crate::Finding;
 /// A source of [`Finding`]s in text.
 ///
 /// The built-in detectors are [`EmailAddress`](crate::EmailAddress),
-/// [`CreditCard`](crate::CreditCard), [`Iban`](crate::Iban) and
-/// [`IpAddress`](crate::IpAddress). Implement this trait to add your own to an
+/// [`CreditCard`](crate::CreditCard), [`Iban`](crate::Iban),
+/// [`IpAddress`](crate::IpAddress) and [`MacAddress`](crate::MacAddress). Implement this trait to add your own to an
 /// [`Engine`](crate::Engine) with [`Engine::with_detector`](crate::Engine::with_detector).
 pub trait Detector: Send + Sync {
     /// A short name for this detector, recorded on every finding it returns.

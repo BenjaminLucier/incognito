@@ -17,11 +17,11 @@ Behaviour was compared with the expected results in Presidio's tests; Presidio i
 | `EMAIL_ADDRESS` | [Differs](detectors/email.md#differences-from-presidio) |
 | `IBAN_CODE` | [Differs](detectors/iban.md#differences-from-presidio) |
 | `IP_ADDRESS` | [Differs](detectors/ip-address.md#differences-from-presidio) |
+| `MAC_ADDRESS` | [Differs](detectors/mac-address.md#differences-from-presidio) |
 | `CRYPTO` | Not built |
 | `DATE_TIME` | Not built |
 | `GEO_COORDINATES` | Not built |
 | `LOCATION` | Not built |
-| `MAC_ADDRESS` | Not built |
 | `MEDICAL_LICENSE` | Not built |
 | `NRP` (nationality, religion, politics) | Not built |
 | `PERSON` | Not built |

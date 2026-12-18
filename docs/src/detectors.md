@@ -6,8 +6,9 @@
 | `CREDIT_CARD` | payment card numbers | prefix, length, Luhn | [Payment cards](detectors/credit-card.md) |
 | `IBAN_CODE` | international bank account numbers | country, length, mod 97 | [IBANs](detectors/iban.md) |
 | `IP_ADDRESS` | IPv4 and IPv6 addresses | parsing | [IP addresses](detectors/ip-address.md) |
+| `MAC_ADDRESS` | network card addresses | pattern, not part of a longer chain | [MAC addresses](detectors/mac-address.md) |
 
-All four are on in `Engine::new`. The entity type names are Presidio's.
+All five are on in `Engine::new`. The entity type names are Presidio's.
 
 A detector looks for a shape and then checks it. The check is what keeps ordinary text unchanged:
 a redactor that rewrites a build number is worse than one that misses a rare format. Each page

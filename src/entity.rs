@@ -24,6 +24,8 @@ impl EntityType {
     pub const IBAN_CODE: Self = Self(Cow::Borrowed("IBAN_CODE"));
     /// An IPv4 or IPv6 address, found by [`IpAddress`](crate::IpAddress).
     pub const IP_ADDRESS: Self = Self(Cow::Borrowed("IP_ADDRESS"));
+    /// A network card's MAC address, found by [`MacAddress`](crate::MacAddress).
+    pub const MAC_ADDRESS: Self = Self(Cow::Borrowed("MAC_ADDRESS"));
 
     /// An entity kind named `name`, such as `"CUSTOMER_ID"`.
     ///
