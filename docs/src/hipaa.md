@@ -24,7 +24,7 @@ household, and having no actual knowledge that what is left could identify them.
 | K | Certificate and license numbers | No |
 | L | Vehicle identifiers, including license plates | No |
 | M | Device identifiers and serial numbers | Partly: [MAC addresses](detectors/mac-address.md) only |
-| N | Web URLs | No |
+| N | Web URLs | Yes, with [limits](detectors/url.md#when-it-fails) |
 | O | IP addresses | Yes, with [limits](detectors/ip-address.md#when-it-fails) |
 | P | Biometric identifiers | No: not text |
 | Q | Full-face photographs | No: not text |

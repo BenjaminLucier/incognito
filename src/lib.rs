@@ -16,7 +16,7 @@
 //! It detects [`EMAIL_ADDRESS`](EntityType::EMAIL_ADDRESS),
 //! [`CREDIT_CARD`](EntityType::CREDIT_CARD), [`IBAN_CODE`](EntityType::IBAN_CODE),
 //! [`IP_ADDRESS`](EntityType::IP_ADDRESS), [`MAC_ADDRESS`](EntityType::MAC_ADDRESS),
-//! [`US_SSN`](EntityType::US_SSN), [`UUID`](EntityType::UUID) and, with the `phone` feature,
+//! [`US_SSN`](EntityType::US_SSN), [`UUID`](EntityType::UUID), [`URL`](EntityType::URL) and, with the `phone` feature,
 //! [`PHONE_NUMBER`](EntityType::PHONE_NUMBER). Redaction is one-way. More detectors, custom
 //! detectors through [`Detector`], and other strategies build on the same engine.
 //!
@@ -39,7 +39,7 @@ pub use detector::Detector;
 #[cfg(feature = "phone")]
 #[cfg_attr(docsrs, doc(cfg(feature = "phone")))]
 pub use detectors::PhoneNumber;
-pub use detectors::{CreditCard, EmailAddress, Iban, IpAddress, MacAddress, UsSsn, Uuid};
+pub use detectors::{CreditCard, EmailAddress, Iban, IpAddress, MacAddress, Url, UsSsn, Uuid};
 pub use engine::Engine;
 pub use entity::EntityType;
 pub use finding::Finding;
