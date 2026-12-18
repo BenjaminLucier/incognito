@@ -46,6 +46,8 @@ impl EntityType {
     pub const AU_ACN: Self = Self(Cow::Borrowed("AU_ACN"));
     /// An Australian tax file number, found by [`AuTfn`](crate::AuTfn).
     pub const AU_TFN: Self = Self(Cow::Borrowed("AU_TFN"));
+    /// An Australian Medicare card number, found by [`AuMedicare`](crate::AuMedicare).
+    pub const AU_MEDICARE: Self = Self(Cow::Borrowed("AU_MEDICARE"));
     /// A cryptocurrency address, found by [`Crypto`](crate::Crypto).
     pub const CRYPTO: Self = Self(Cow::Borrowed("CRYPTO"));
     /// A URL, found by [`Url`](crate::Url).

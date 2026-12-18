@@ -47,3 +47,4 @@ Africa, Thailand, Turkey and Germany, and a group of medical terms. Of these, th
 | `AU_ABN` | [Differs](detectors/au-abn.md#differences-from-presidio) |
 | `AU_ACN` | [Differs](detectors/au-acn.md#differences-from-presidio) |
 | `AU_TFN` | [Differs](detectors/au-tfn.md#differences-from-presidio) |
+| `AU_MEDICARE` | [Differs](detectors/au-medicare.md#differences-from-presidio) |
