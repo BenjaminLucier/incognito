@@ -28,4 +28,4 @@ household, and having no actual knowledge that what is left could identify them.
 | O | IP addresses | Yes, with [limits](detectors/ip-address.md#when-it-fails) |
 | P | Biometric identifiers | No: not text |
 | Q | Full-face photographs | No: not text |
-| R | Any other unique identifying number or code | No |
+| R | Any other unique identifying number or code | Partly: [UUIDs](detectors/uuid.md) only |

@@ -27,7 +27,7 @@ Behaviour was compared with the expected results in Presidio's tests; Presidio i
 | `PERSON` | Not built |
 | `PHONE_NUMBER` | [Differs](detectors/phone-number.md#differences-from-presidio) |
 | `URL` | Not built |
-| `UUID` | Not built |
+| `UUID` | [Differs](detectors/uuid.md#differences-from-presidio) |
 
 ## Country and medical entities
 

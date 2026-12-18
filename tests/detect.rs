@@ -2,7 +2,39 @@
 
 use incognito::{
     CreditCard, Detector, EmailAddress, EntityType, Finding, Iban, IpAddress, MacAddress, UsSsn,
+    Uuid,
 };
+
+#[test]
+fn finds_uuids_with_their_spans_and_leaves_other_hex_alone() {
+    let text =
+        "ids 550E8400-E29B-41D4-A716-446655440000, trace-018f4f8e-9a3b-7c3d-8e9f-1a2b3c4d5e6f.";
+    let findings = Uuid::new().detect(text);
+    let found: Vec<_> = findings.iter().map(|f| f.span.text(text)).collect();
+    assert_eq!(
+        found,
+        [
+            "550E8400-E29B-41D4-A716-446655440000",
+            "018f4f8e-9a3b-7c3d-8e9f-1a2b3c4d5e6f"
+        ]
+    );
+    assert_eq!(findings[0].entity, EntityType::UUID);
+    assert_eq!(findings[0].score, 0.5);
+    for text in [
+        "00000000-0000-0000-0000-000000000000",
+        "550e8400-e29b-01d4-a716-446655440000",
+        "550e8400-e29b-91d4-a716-446655440000",
+        "550e8400-e29b-41d4-1716-446655440000",
+        "550e8400-e29b-41d4-a716",
+        "550e8400e29b41d4a716446655440000",
+        "zzzzzzzz-zzzz-zzzz-zzzz-zzzzzzzzzzzz",
+        // Longer chains of hex groups.
+        "550e8400-e29b-41d4-a716-446655440000-1234",
+        "deadbeef-550e8400-e29b-41d4-a716-446655440000",
+    ] {
+        assert_eq!(Uuid::new().detect(text), [], "{text}");
+    }
+}
 
 #[cfg(feature = "phone")]
 #[test]
