@@ -20,6 +20,7 @@
   - [Spanish NIFs](detectors/es-nif.md)
   - [UK NHS numbers](detectors/uk-nhs.md)
   - [Spanish NIEs](detectors/es-nie.md)
+  - [Australian business numbers](detectors/au-abn.md)
   - [Phone numbers](detectors/phone-number.md)
   - [UUIDs](detectors/uuid.md)
   - [URLs](detectors/url.md)

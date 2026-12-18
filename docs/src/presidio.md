@@ -44,3 +44,4 @@ Africa, Thailand, Turkey and Germany, and a group of medical terms. Of these, th
 | `ES_NIF` | [Differs](detectors/es-nif.md#differences-from-presidio) |
 | `UK_NHS` | [Differs](detectors/uk-nhs.md#differences-from-presidio) |
 | `ES_NIE` | [Differs](detectors/es-nie.md#differences-from-presidio) |
+| `AU_ABN` | [Differs](detectors/au-abn.md#differences-from-presidio) |
