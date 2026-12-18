@@ -21,6 +21,7 @@
   - [UK NHS numbers](detectors/uk-nhs.md)
   - [Spanish NIEs](detectors/es-nie.md)
   - [Australian business numbers](detectors/au-abn.md)
+  - [Australian company numbers](detectors/au-acn.md)
   - [Phone numbers](detectors/phone-number.md)
   - [UUIDs](detectors/uuid.md)
   - [URLs](detectors/url.md)

@@ -42,6 +42,8 @@ impl EntityType {
     pub const ES_NIE: Self = Self(Cow::Borrowed("ES_NIE"));
     /// An Australian business number, found by [`AuAbn`](crate::AuAbn).
     pub const AU_ABN: Self = Self(Cow::Borrowed("AU_ABN"));
+    /// An Australian company number, found by [`AuAcn`](crate::AuAcn).
+    pub const AU_ACN: Self = Self(Cow::Borrowed("AU_ACN"));
     /// A cryptocurrency address, found by [`Crypto`](crate::Crypto).
     pub const CRYPTO: Self = Self(Cow::Borrowed("CRYPTO"));
     /// A URL, found by [`Url`](crate::Url).
