@@ -17,6 +17,7 @@
   - [Indian Aadhaar numbers](detectors/in-aadhaar.md)
   - [Italian fiscal codes](detectors/it-fiscal-code.md)
   - [Polish PESEL numbers](detectors/pl-pesel.md)
+  - [Spanish NIFs](detectors/es-nif.md)
   - [Phone numbers](detectors/phone-number.md)
   - [UUIDs](detectors/uuid.md)
   - [URLs](detectors/url.md)

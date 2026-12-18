@@ -1,8 +1,8 @@
 //! Detection: what the built-in detectors find, and how the engine resolves findings.
 
 use incognito::{
-    CreditCard, Crypto, Detector, EmailAddress, EntityType, Finding, Iban, InAadhaar, IpAddress,
-    ItFiscalCode, MacAddress, PlPesel, Url, UsSsn, Uuid,
+    CreditCard, Crypto, Detector, EmailAddress, EntityType, EsNif, Finding, Iban, InAadhaar,
+    IpAddress, ItFiscalCode, MacAddress, PlPesel, Url, UsSsn, Uuid,
 };
 
 #[test]
@@ -612,6 +612,47 @@ fn does_not_find_things_that_are_not_pesel_numbers() {
         "4405140145A",
     ] {
         assert_eq!(found(&PlPesel::new(), text), Vec::<&str>::new(), "{text}");
+    }
+}
+
+#[test]
+fn finds_spanish_nifs() {
+    for (text, number) in [
+        // These are from Presidio's tests.
+        ("55555555K", "55555555K"),
+        ("55555555-K", "55555555-K"),
+        ("1111111-G", "1111111-G"),
+        ("1111111G", "1111111G"),
+        ("01111111G", "01111111G"),
+        ("55555555k", "55555555k"),
+        ("12345678z", "12345678z"),
+        ("12345678Z", "12345678Z"),
+        ("DNI: 12345678Z.", "12345678Z"),
+    ] {
+        let findings = incognito::Engine::new().detect(text);
+        assert_eq!(findings.len(), 1, "{text}");
+        assert_eq!(findings[0].span.text(text), number);
+        assert_eq!(findings[0].entity, EntityType::ES_NIF);
+    }
+}
+
+#[test]
+fn does_not_find_things_that_are_not_spanish_nifs() {
+    for text in [
+        "401-023-2138",
+        // The letter is wrong, in either case.
+        "12345678A",
+        "12345678a",
+        // Too long or short.
+        "123456Z",
+        "123456789Z",
+        "12345678ZZ",
+        // The wrong shape.
+        "X1234567L",
+        "12345678",
+        "1234 5678 Z",
+    ] {
+        assert_eq!(found(&EsNif::new(), text), Vec::<&str>::new(), "{text}");
     }
 }
 

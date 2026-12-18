@@ -1,8 +1,8 @@
 #[cfg(feature = "phone")]
 use crate::PhoneNumber;
 use crate::{
-    CreditCard, Crypto, Detector, EmailAddress, Finding, Iban, InAadhaar, IpAddress, ItFiscalCode,
-    MacAddress, PlPesel, Strategy, Url, UsSsn, Uuid, redact,
+    CreditCard, Crypto, Detector, EmailAddress, EsNif, Finding, Iban, InAadhaar, IpAddress,
+    ItFiscalCode, MacAddress, PlPesel, Strategy, Url, UsSsn, Uuid, redact,
 };
 
 /// A set of [`Detector`]s that finds personal data in text.
@@ -36,6 +36,7 @@ impl Engine {
                 Box::new(IpAddress::new()),
                 Box::new(MacAddress::new()),
                 Box::new(UsSsn::new()),
+                Box::new(EsNif::new()),
                 Box::new(PlPesel::new()),
                 Box::new(ItFiscalCode::new()),
                 Box::new(InAadhaar::new()),
