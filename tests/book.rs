@@ -11,7 +11,11 @@ fn every_detector_has_a_page_in_the_book() {
     };
     for entry in std::fs::read_dir(root.join("src/detectors")).unwrap() {
         let file = entry.unwrap().file_name().into_string().unwrap();
-        let name = file.strip_suffix(".rs").unwrap().replace('_', "-");
+        // A detector's helpers sit in a folder of its name, which is not a detector.
+        let Some(name) = file.strip_suffix(".rs") else {
+            continue;
+        };
+        let name = name.replace('_', "-");
         let page = format!("detectors/{name}.md");
         assert!(summary.contains(&page), "SUMMARY.md has no line for {page}");
     }
