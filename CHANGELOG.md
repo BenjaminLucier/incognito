@@ -5,6 +5,16 @@ All notable changes to this project are documented here. The format is based on
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.0.7](https://github.com/BenjaminLucier/incognito/compare/v0.0.6...v0.0.7) - 2026-12-18
+
+### Fixed
+
+- Redact the whole of an address with an apostrophe or non-ASCII letters ([#14](https://github.com/BenjaminLucier/incognito/pull/14))
+
+### Documentation
+
+- Add the book ([#13](https://github.com/BenjaminLucier/incognito/pull/13))
+
 ## [0.0.6](https://github.com/BenjaminLucier/incognito/compare/v0.0.5...v0.0.6) - 2026-12-17
 
 ### Added
