@@ -10,6 +10,7 @@
 | `US_SSN` | US Social Security numbers | shape, never-issued numbers | [US Social Security numbers](detectors/us-ssn.md) |
 | `IN_AADHAAR` | Indian Aadhaar numbers | 12 digits, Verhoeff check digit | [Indian Aadhaar numbers](detectors/in-aadhaar.md) |
 | `IT_FISCAL_CODE` | Italian tax codes (codice fiscale) | structure, check letter | [Italian fiscal codes](detectors/it-fiscal-code.md) |
+| `PL_PESEL` | Polish national identification numbers (PESEL) | date of birth, check digit | [Polish PESEL numbers](detectors/pl-pesel.md) |
 | `PHONE_NUMBER` | telephone numbers | libphonenumber rules for the country | [Phone numbers](detectors/phone-number.md) |
 | `UUID` | universally unique identifiers | shape, version, variant | [UUIDs](detectors/uuid.md) |
 | `URL` | web addresses | scheme and host, or `www.` and a domain | [URLs](detectors/url.md) |
