@@ -2,11 +2,10 @@ use crate::Finding;
 
 /// A source of [`Finding`]s in text.
 ///
-/// The built-in detectors are [`EmailAddress`](crate::EmailAddress),
-/// [`CreditCard`](crate::CreditCard), [`Iban`](crate::Iban),
-/// [`IpAddress`](crate::IpAddress), [`MacAddress`](crate::MacAddress) and
-/// [`UsSsn`](crate::UsSsn), [`Uuid`](crate::Uuid), [`Url`](crate::Url), [`Crypto`](crate::Crypto), and, with the `phone` feature, `PhoneNumber`. Implement this trait to add your own to an
-/// [`Engine`](crate::Engine) with [`Engine::with_detector`](crate::Engine::with_detector).
+/// The built-in detectors are the types of this crate that implement it, such as
+/// [`EmailAddress`](crate::EmailAddress) and [`Iban`](crate::Iban). Implement this trait to add
+/// your own to an [`Engine`](crate::Engine) with
+/// [`Engine::with_detector`](crate::Engine::with_detector).
 pub trait Detector: Send + Sync {
     /// A short name for this detector, recorded on every finding it returns.
     fn name(&self) -> &'static str;

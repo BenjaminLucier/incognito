@@ -13,12 +13,11 @@
 //! assert_eq!(cleaned, "Mail <EMAIL_ADDRESS> about card <CREDIT_CARD>.");
 //! ```
 //!
-//! It detects [`EMAIL_ADDRESS`](EntityType::EMAIL_ADDRESS),
-//! [`CREDIT_CARD`](EntityType::CREDIT_CARD), [`IBAN_CODE`](EntityType::IBAN_CODE),
-//! [`IP_ADDRESS`](EntityType::IP_ADDRESS), [`MAC_ADDRESS`](EntityType::MAC_ADDRESS),
-//! [`US_SSN`](EntityType::US_SSN), [`UUID`](EntityType::UUID), [`URL`](EntityType::URL), [`CRYPTO`](EntityType::CRYPTO) and, with the `phone` feature,
-//! [`PHONE_NUMBER`](EntityType::PHONE_NUMBER). Redaction is one-way. More detectors, custom
-//! detectors through [`Detector`], and other strategies build on the same engine.
+//! It detects email addresses, payment cards, phone numbers, national identity numbers and more:
+//! the constants of [`EntityType`] name each kind, and the
+//! [book](https://benjaminlucier.github.io/incognito/detectors.html) lists the detectors. Redaction
+//! is one-way. Custom detectors through [`Detector`], and other strategies build on the same
+//! engine.
 //!
 //! # Features
 //!

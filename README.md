@@ -57,11 +57,11 @@ let cleaned = Engine::new().redact("Mail jane@example.com", &Strategy::Replace);
 assert_eq!(cleaned, "Mail <EMAIL_ADDRESS>");
 ```
 
-It finds email addresses, payment cards, IBANs, IP addresses, MAC addresses, US Social Security
-numbers, phone numbers, UUIDs, URLs and Bitcoin addresses.
-**[The book](https://benjaminlucier.github.io/incognito/)** covers how each detector works, what it
-misses, and how it compares with [Microsoft Presidio](https://github.com/microsoft/presidio) and
-HIPAA Safe Harbor. The API is on [docs.rs](https://docs.rs/incognito).
+It finds email addresses, payment cards, phone numbers, national identity numbers and more.
+**[The book](https://benjaminlucier.github.io/incognito/)** lists every detector and covers how
+each works, what it misses, and how it compares with
+[Microsoft Presidio](https://github.com/microsoft/presidio) and HIPAA Safe Harbor. The API is on
+[docs.rs](https://docs.rs/incognito).
 
 Using `incognito` does not make you compliant with any law or standard, and detectors can miss
 things.
