@@ -1,5 +1,6 @@
 //! The built-in detectors.
 
+mod au_abn;
 mod credit_card;
 mod crypto;
 mod email;
@@ -18,6 +19,7 @@ mod url;
 mod us_ssn;
 mod uuid;
 
+pub use au_abn::AuAbn;
 pub use credit_card::CreditCard;
 pub use crypto::Crypto;
 pub use email::EmailAddress;
