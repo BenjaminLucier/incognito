@@ -12,6 +12,7 @@
   - [Payment cards](detectors/credit-card.md)
   - [IBANs](detectors/iban.md)
   - [IP addresses](detectors/ip-address.md)
+  - [MAC addresses](detectors/mac-address.md)
 
 # Coverage
 

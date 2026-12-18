@@ -1,6 +1,8 @@
 //! Detection: what the built-in detectors find, and how the engine resolves findings.
 
-use incognito::{CreditCard, Detector, EmailAddress, EntityType, Finding, Iban, IpAddress};
+use incognito::{
+    CreditCard, Detector, EmailAddress, EntityType, Finding, Iban, IpAddress, MacAddress,
+};
 
 #[test]
 fn finds_an_email_address_with_its_span() {
@@ -203,6 +205,40 @@ fn does_not_find_things_that_are_not_ip_addresses() {
         "a :: b",
     ] {
         assert_eq!(found(&IpAddress::new(), text), Vec::<&str>::new(), "{text}");
+    }
+}
+
+#[test]
+fn finds_mac_addresses() {
+    for (text, address) in [
+        ("MAC: 00:1A:2B:3C:4D:5E.", "00:1A:2B:3C:4D:5E"),
+        ("MAC:0a:23:f5:67:89:ac: down", "0a:23:f5:67:89:ac"),
+        ("[AA-BB-CC-DD-EE-FF]", "AA-BB-CC-DD-EE-FF"),
+        ("on aabb.ccdd.eeff now", "aabb.ccdd.eeff"),
+    ] {
+        let findings = incognito::Engine::new().detect(text);
+        assert_eq!(findings.len(), 1, "{text}");
+        assert_eq!(findings[0].span.text(text), address);
+        assert_eq!(findings[0].entity, EntityType::MAC_ADDRESS);
+    }
+}
+
+#[test]
+fn does_not_find_things_that_are_not_mac_addresses() {
+    for text in [
+        "00:1A:2B:3C:4D",
+        "ZZ:ZZ:ZZ:ZZ:ZZ:ZZ",
+        "FF:FF:FF:FF:FF:FF",
+        "00:00:00:00:00:00",
+        "10:2F:33-AC-29-C3",
+        "de:ad:be:ef:00:11:22:33:44:55",
+        "aabb.ccdd.eeff.0011",
+    ] {
+        assert_eq!(
+            found(&MacAddress::new(), text),
+            Vec::<&str>::new(),
+            "{text}"
+        );
     }
 }
 

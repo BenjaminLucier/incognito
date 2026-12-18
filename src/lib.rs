@@ -14,8 +14,8 @@
 //! ```
 //!
 //! It detects [`EMAIL_ADDRESS`](EntityType::EMAIL_ADDRESS),
-//! [`CREDIT_CARD`](EntityType::CREDIT_CARD), [`IBAN_CODE`](EntityType::IBAN_CODE) and
-//! [`IP_ADDRESS`](EntityType::IP_ADDRESS), and
+//! [`CREDIT_CARD`](EntityType::CREDIT_CARD), [`IBAN_CODE`](EntityType::IBAN_CODE),
+//! [`IP_ADDRESS`](EntityType::IP_ADDRESS) and [`MAC_ADDRESS`](EntityType::MAC_ADDRESS), and
 //! redaction is one-way. More detectors, custom detectors through [`Detector`], and other
 //! strategies build on the same engine.
 
@@ -28,7 +28,7 @@ mod redact;
 mod span;
 
 pub use detector::Detector;
-pub use detectors::{CreditCard, EmailAddress, Iban, IpAddress};
+pub use detectors::{CreditCard, EmailAddress, Iban, IpAddress, MacAddress};
 pub use engine::Engine;
 pub use entity::EntityType;
 pub use finding::Finding;

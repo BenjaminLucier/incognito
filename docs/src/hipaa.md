@@ -23,7 +23,7 @@ household, and having no actual knowledge that what is left could identify them.
 | J | Account numbers | Partly: payment cards and IBANs only |
 | K | Certificate and license numbers | No |
 | L | Vehicle identifiers, including license plates | No |
-| M | Device identifiers and serial numbers | No |
+| M | Device identifiers and serial numbers | Partly: [MAC addresses](detectors/mac-address.md) only |
 | N | Web URLs | No |
 | O | IP addresses | Yes, with [limits](detectors/ip-address.md#when-it-fails) |
 | P | Biometric identifiers | No: not text |
