@@ -39,3 +39,4 @@ Africa, Thailand, Turkey and Germany, and a group of medical terms. Of these, th
 |---|---|
 | `US_SSN` | [Differs](detectors/us-ssn.md#differences-from-presidio) |
 | `IN_AADHAAR` | [Differs](detectors/in-aadhaar.md#differences-from-presidio) |
+| `IT_FISCAL_CODE` | [Differs](detectors/it-fiscal-code.md#differences-from-presidio) |

@@ -15,6 +15,7 @@
   - [MAC addresses](detectors/mac-address.md)
   - [US Social Security numbers](detectors/us-ssn.md)
   - [Indian Aadhaar numbers](detectors/in-aadhaar.md)
+  - [Italian fiscal codes](detectors/it-fiscal-code.md)
   - [Phone numbers](detectors/phone-number.md)
   - [UUIDs](detectors/uuid.md)
   - [URLs](detectors/url.md)
