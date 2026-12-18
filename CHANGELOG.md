@@ -5,6 +5,12 @@ All notable changes to this project are documented here. The format is based on
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.0.8](https://github.com/BenjaminLucier/incognito/compare/v0.0.7...v0.0.8) - 2026-12-18
+
+### Added
+
+- Detect MAC addresses ([#16](https://github.com/BenjaminLucier/incognito/pull/16))
+
 ## [0.0.7](https://github.com/BenjaminLucier/incognito/compare/v0.0.6...v0.0.7) - 2026-12-18
 
 ### Fixed
