@@ -40,7 +40,7 @@ pub use detector::Detector;
 pub use detectors::PhoneNumber;
 pub use detectors::{
     CreditCard, Crypto, EmailAddress, EsNif, Iban, InAadhaar, IpAddress, ItFiscalCode, MacAddress,
-    PlPesel, Url, UsSsn, Uuid,
+    PlPesel, UkNhs, Url, UsSsn, Uuid,
 };
 pub use engine::Engine;
 pub use entity::EntityType;

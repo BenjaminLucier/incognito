@@ -2,7 +2,7 @@
 
 use incognito::{
     CreditCard, Crypto, Detector, EmailAddress, EntityType, EsNif, Finding, Iban, InAadhaar,
-    IpAddress, ItFiscalCode, MacAddress, PlPesel, Url, UsSsn, Uuid,
+    IpAddress, ItFiscalCode, MacAddress, PlPesel, UkNhs, Url, UsSsn, Uuid,
 };
 
 #[test]
@@ -654,6 +654,48 @@ fn does_not_find_things_that_are_not_spanish_nifs() {
     ] {
         assert_eq!(found(&EsNif::new(), text), Vec::<&str>::new(), "{text}");
     }
+}
+
+#[test]
+fn finds_uk_nhs_numbers() {
+    for (text, number) in [
+        // These are from Presidio's tests.
+        ("401-023-2137", "401-023-2137"),
+        ("221 395 1837", "221 395 1837"),
+        ("NHS number 943 476 5919.", "943 476 5919"),
+    ] {
+        let findings = incognito::Engine::new().detect(text);
+        assert_eq!(findings.len(), 1, "{text}");
+        assert_eq!(findings[0].span.text(text), number);
+        assert_eq!(findings[0].entity, EntityType::UK_NHS);
+    }
+}
+
+#[test]
+fn does_not_find_things_that_are_not_nhs_numbers() {
+    for text in [
+        "401-023-2138",
+        "943 476 5918",
+        // Written together, or with mixed separators.
+        "0032698674",
+        "9434765919",
+        "943-476 5919",
+        // Too short or long.
+        "943 476 591",
+        "943 476 59190",
+        // Part of a chain.
+        "943-476-5919-12",
+        "1-943-476-5919",
+    ] {
+        assert_eq!(found(&UkNhs::new(), text), Vec::<&str>::new(), "{text}");
+    }
+}
+
+#[test]
+fn an_nhs_number_that_is_also_a_phone_number_is_an_nhs_number() {
+    let findings = incognito::Engine::new().detect("Call 401-023-2137");
+    assert_eq!(findings.len(), 1);
+    assert_eq!(findings[0].entity, EntityType::UK_NHS);
 }
 
 #[test]

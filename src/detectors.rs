@@ -12,6 +12,7 @@ mod mac_address;
 #[cfg(feature = "phone")]
 mod phone_number;
 mod pl_pesel;
+mod uk_nhs;
 mod url;
 mod us_ssn;
 mod uuid;
@@ -28,6 +29,7 @@ pub use mac_address::MacAddress;
 #[cfg(feature = "phone")]
 pub use phone_number::PhoneNumber;
 pub use pl_pesel::PlPesel;
+pub use uk_nhs::UkNhs;
 pub use url::Url;
 pub use us_ssn::UsSsn;
 pub use uuid::Uuid;
