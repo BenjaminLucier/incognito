@@ -1,7 +1,7 @@
 //! Detection: what the built-in detectors find, and how the engine resolves findings.
 
 use incognito::{
-    CreditCard, Detector, EmailAddress, EntityType, Finding, Iban, IpAddress, MacAddress,
+    CreditCard, Detector, EmailAddress, EntityType, Finding, Iban, IpAddress, MacAddress, UsSsn,
 };
 
 #[test]
@@ -239,6 +239,40 @@ fn does_not_find_things_that_are_not_mac_addresses() {
             Vec::<&str>::new(),
             "{text}"
         );
+    }
+}
+
+#[test]
+fn finds_us_social_security_numbers() {
+    for (text, number) in [
+        ("SSN: 219-09-9999.", "219-09-9999"),
+        ("219.09.9999", "219.09.9999"),
+        ("number 219 09 9999 2 dependents", "219 09 9999"),
+        ("987-65-4321", "987-65-4321"),
+    ] {
+        let findings = incognito::Engine::new().detect(text);
+        assert_eq!(findings.len(), 1, "{text}");
+        assert_eq!(findings[0].span.text(text), number);
+        assert_eq!(findings[0].entity, EntityType::US_SSN);
+    }
+}
+
+#[test]
+fn does_not_find_things_that_are_not_social_security_numbers() {
+    for text in [
+        "219099999",
+        "219-09.9999",
+        "000-12-3456",
+        "666-12-3456",
+        "219-00-9999",
+        "219-09-0000",
+        "111-11-1111",
+        "123-45-6789",
+        "078-05-1120",
+        "1-219-09-9999",
+        "219-09-9999-01",
+    ] {
+        assert_eq!(found(&UsSsn::new(), text), Vec::<&str>::new(), "{text}");
     }
 }
 

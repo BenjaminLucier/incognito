@@ -33,4 +33,8 @@ Behaviour was compared with the expected results in Presidio's tests; Presidio i
 
 Presidio also has identifiers for the United States, the United Kingdom, Spain, Italy, Poland,
 Singapore, Australia, India, Finland, Korea, Nigeria, the Philippines, Canada, Sweden, South
-Africa, Thailand, Turkey and Germany, and a group of medical terms. None of these is built.
+Africa, Thailand, Turkey and Germany, and a group of medical terms. Of these, one is built:
+
+| Presidio entity | Status |
+|---|---|
+| `US_SSN` | [Differs](detectors/us-ssn.md#differences-from-presidio) |
