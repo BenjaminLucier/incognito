@@ -5,6 +5,12 @@ All notable changes to this project are documented here. The format is based on
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.0.10](https://github.com/BenjaminLucier/incognito/compare/v0.0.9...v0.0.10) - 2026-12-18
+
+### Added
+
+- Detect phone numbers ([#20](https://github.com/BenjaminLucier/incognito/pull/20))
+
 ## [0.0.9](https://github.com/BenjaminLucier/incognito/compare/v0.0.8...v0.0.9) - 2026-12-18
 
 ### Added
