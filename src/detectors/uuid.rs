@@ -3,7 +3,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use crate::{Detector, EntityType, Finding, Span};
+use crate::{AnalysisContext, Detector, EntityType, Finding, Span};
 
 /// How sure this detector is of a UUID it finds. A UUID names a record, not a person, so it is
 /// below the score of the detectors for things that are personal data in themselves.
@@ -18,7 +18,8 @@ const SCORE: f32 = 0.5;
 /// ```
 /// use incognito::{Detector, EntityType, Uuid};
 ///
-/// let findings = Uuid::new().detect("Request 550e8400-e29b-41d4-a716-446655440000 failed.");
+/// let context = incognito::AnalysisContext::new("Request 550e8400-e29b-41d4-a716-446655440000 failed.");
+/// let findings = Uuid::new().detect(&context);
 /// assert_eq!(findings.len(), 1);
 /// assert_eq!(findings[0].entity, EntityType::UUID);
 /// ```
@@ -38,7 +39,8 @@ impl Detector for Uuid {
         "uuid"
     }
 
-    fn detect(&self, text: &str) -> Vec<Finding> {
+    fn detect(&self, context: &AnalysisContext<'_>) -> Vec<Finding> {
+        let text = context.text();
         UUID.find_iter(text)
             .filter(|found| is_issued(found.as_str()) && !in_a_chain(text, found.range()))
             .map(|found| {

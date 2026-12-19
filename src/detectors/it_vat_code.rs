@@ -2,7 +2,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use crate::{Detector, EntityType, Finding, Span};
+use crate::{AnalysisContext, Detector, EntityType, Finding, Span};
 
 /// Finds Italian VAT codes (*partita IVA*), such as `IT01333550323`.
 ///
@@ -12,7 +12,8 @@ use crate::{Detector, EntityType, Finding, Span};
 /// ```
 /// use incognito::{Detector, EntityType, ItVatCode};
 ///
-/// let findings = ItVatCode::new().detect("Partita IVA IT01333550323 on the invoice.");
+/// let context = incognito::AnalysisContext::new("Partita IVA IT01333550323 on the invoice.");
+/// let findings = ItVatCode::new().detect(&context);
 /// assert_eq!(findings.len(), 1);
 /// assert_eq!(findings[0].entity, EntityType::IT_VAT_CODE);
 /// ```
@@ -32,7 +33,8 @@ impl Detector for ItVatCode {
         "it_vat_code"
     }
 
-    fn detect(&self, text: &str) -> Vec<Finding> {
+    fn detect(&self, context: &AnalysisContext<'_>) -> Vec<Finding> {
+        let text = context.text();
         VAT_CODE
             .find_iter(text)
             .filter(|found| is_vat_code(found.as_str().as_bytes()))

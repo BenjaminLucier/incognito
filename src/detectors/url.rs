@@ -2,7 +2,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use crate::{Detector, EntityType, Finding, Span};
+use crate::{AnalysisContext, Detector, EntityType, Finding, Span};
 
 /// Finds URLs that start with a scheme, such as `https://example.com/a?b=c` or
 /// `postgres://user:secret@db:5432/app`, and addresses that start with `www.`.
@@ -16,7 +16,8 @@ use crate::{Detector, EntityType, Finding, Span};
 /// ```
 /// use incognito::{Detector, EntityType, Url};
 ///
-/// let findings = Url::new().detect("See https://example.com/docs.");
+/// let context = incognito::AnalysisContext::new("See https://example.com/docs.");
+/// let findings = Url::new().detect(&context);
 /// assert_eq!(findings.len(), 1);
 /// assert_eq!(findings[0].entity, EntityType::URL);
 /// ```
@@ -36,7 +37,8 @@ impl Detector for Url {
         "url"
     }
 
-    fn detect(&self, text: &str) -> Vec<Finding> {
+    fn detect(&self, context: &AnalysisContext<'_>) -> Vec<Finding> {
+        let text = context.text();
         URL.find_iter(text)
             .filter_map(|found| {
                 let end = found.start() + trimmed(found.as_str()).len();

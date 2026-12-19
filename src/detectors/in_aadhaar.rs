@@ -2,7 +2,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use crate::{Detector, EntityType, Finding, Span};
+use crate::{AnalysisContext, Detector, EntityType, Finding, Span};
 
 /// Finds Indian Aadhaar numbers, such as `3123 4567 8909`.
 ///
@@ -13,7 +13,8 @@ use crate::{Detector, EntityType, Finding, Span};
 /// ```
 /// use incognito::{Detector, EntityType, InAadhaar};
 ///
-/// let findings = InAadhaar::new().detect("Aadhaar 3123 4567 8909 on file.");
+/// let context = incognito::AnalysisContext::new("Aadhaar 3123 4567 8909 on file.");
+/// let findings = InAadhaar::new().detect(&context);
 /// assert_eq!(findings.len(), 1);
 /// assert_eq!(findings[0].entity, EntityType::IN_AADHAAR);
 /// ```
@@ -33,7 +34,8 @@ impl Detector for InAadhaar {
         "in_aadhaar"
     }
 
-    fn detect(&self, text: &str) -> Vec<Finding> {
+    fn detect(&self, context: &AnalysisContext<'_>) -> Vec<Finding> {
+        let text = context.text();
         AADHAAR
             .find_iter(text)
             .filter(|found| {

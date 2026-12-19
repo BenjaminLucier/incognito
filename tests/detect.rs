@@ -1,10 +1,10 @@
 //! Detection: what the built-in detectors find, and how the engine resolves findings.
 
 use incognito::{
-    AuAbn, AuAcn, AuMedicare, AuTfn, CreditCard, Crypto, DeVatId, Detector, EmailAddress,
-    EntityType, EsNie, EsNif, FiPersonalIdentityCode, Finding, Iban, InAadhaar, InGstin, IpAddress,
-    ItFiscalCode, ItVatCode, KrBrn, KrRrn, MacAddress, PlPesel, SePersonnummer, SgNricFin, UkNhs,
-    Url, UsSsn, Uuid,
+    AnalysisContext, AuAbn, AuAcn, AuMedicare, AuTfn, CreditCard, Crypto, DeVatId, Detector,
+    EmailAddress, EntityType, EsNie, EsNif, FiPersonalIdentityCode, Finding, Iban, InAadhaar,
+    InGstin, IpAddress, ItFiscalCode, ItVatCode, KrBrn, KrRrn, MacAddress, PlPesel, SePersonnummer,
+    SgNricFin, UkNhs, Url, UsSsn, Uuid,
 };
 
 #[test]
@@ -23,7 +23,7 @@ fn finds_bitcoin_addresses_whose_checksum_is_right() {
     ];
     for address in valid {
         let text = format!("Send to {address}, then bitcoin:{address}?amount=1.");
-        let findings = Crypto::new().detect(&text);
+        let findings = detect(&Crypto::new(), &text);
         let found: Vec<_> = findings.iter().map(|f| f.span.text(&text)).collect();
         assert_eq!(found, [address, address], "{address}");
         assert_eq!(findings[0].entity, EntityType::CRYPTO);
@@ -49,7 +49,7 @@ fn leaves_strings_that_only_look_like_bitcoin_addresses() {
         "8f953371d3e85eddb89b05ed6b9e680791055315c73e1025ab5dba7bb2aee189",
         "x1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa",
     ] {
-        assert_eq!(Crypto::new().detect(text), [], "{text}");
+        assert_eq!(detect(&Crypto::new(), text), [], "{text}");
     }
 }
 
@@ -95,7 +95,7 @@ fn finds_urls_and_leaves_their_surroundings() {
         ),
     ];
     for (text, expected) in cases {
-        let findings = Url::new().detect(text);
+        let findings = detect(&Url::new(), text);
         assert_eq!(findings.len(), 1, "{text}");
         assert_eq!(findings[0].span.text(text), expected, "{text}");
         assert_eq!(findings[0].entity, EntityType::URL);
@@ -117,7 +117,7 @@ fn leaves_what_only_looks_like_a_url() {
         "mailto:jane@example.com",
         "10:30 a.m. at 5.5.5",
     ] {
-        assert_eq!(Url::new().detect(text), [], "{text}");
+        assert_eq!(detect(&Url::new(), text), [], "{text}");
     }
 }
 
@@ -141,7 +141,7 @@ fn a_url_that_holds_other_data_is_redacted_whole() {
 fn finds_uuids_with_their_spans_and_leaves_other_hex_alone() {
     let text =
         "ids 550E8400-E29B-41D4-A716-446655440000, trace-018f4f8e-9a3b-7c3d-8e9f-1a2b3c4d5e6f.";
-    let findings = Uuid::new().detect(text);
+    let findings = detect(&Uuid::new(), text);
     let found: Vec<_> = findings.iter().map(|f| f.span.text(text)).collect();
     assert_eq!(
         found,
@@ -164,7 +164,7 @@ fn finds_uuids_with_their_spans_and_leaves_other_hex_alone() {
         "550e8400-e29b-41d4-a716-446655440000-1234",
         "deadbeef-550e8400-e29b-41d4-a716-446655440000",
     ] {
-        assert_eq!(Uuid::new().detect(text), [], "{text}");
+        assert_eq!(detect(&Uuid::new(), text), [], "{text}");
     }
 }
 
@@ -172,7 +172,7 @@ fn finds_uuids_with_their_spans_and_leaves_other_hex_alone() {
 #[test]
 fn finds_telephone_numbers_with_their_spans() {
     let text = "Call (415) 555-0132 or +44 20 7946 0958; é 020 7946 0958.";
-    let findings = incognito::PhoneNumber::new().detect(text);
+    let findings = detect(&incognito::PhoneNumber::new(), text);
     let found: Vec<_> = findings.iter().map(|f| f.span.text(text)).collect();
     assert_eq!(
         found,
@@ -212,7 +212,7 @@ fn leaves_other_numbers_alone_and_lets_other_detectors_win() {
 #[test]
 fn finds_an_email_address_with_its_span() {
     let text = "Write to jane.doe+alerts@example.co.uk or jane@example.com.";
-    let findings = EmailAddress::new().detect(text);
+    let findings = detect(&EmailAddress::new(), text);
     assert_eq!(findings.len(), 2);
     assert_eq!(findings[0].span.text(text), "jane.doe+alerts@example.co.uk");
     assert_eq!(findings[1].span.text(text), "jane@example.com");
@@ -224,7 +224,7 @@ fn finds_an_email_address_with_its_span() {
 #[test]
 fn finds_the_whole_of_an_internationalized_domain() {
     let text = "a@xn--d1acufc.xn--p1ai";
-    let findings = EmailAddress::new().detect(text);
+    let findings = detect(&EmailAddress::new(), text);
     assert_eq!(findings.len(), 1);
     assert_eq!(findings[0].span.text(text), text);
 }
@@ -267,7 +267,7 @@ fn leaves_the_text_around_an_address() {
 #[test]
 fn does_not_find_things_that_are_not_email_addresses() {
     let text = "not-an-email@ @example.com user@localhost a@b.c @example.co.uk";
-    assert_eq!(EmailAddress::new().detect(text), Vec::<Finding>::new());
+    assert_eq!(detect(&EmailAddress::new(), text), Vec::<Finding>::new());
 }
 
 #[test]
@@ -279,7 +279,7 @@ fn finds_a_card_number_formatted_with_spaces_or_hyphens() {
         "4111 11111111 1111",
     ] {
         let text = format!("Card {card}.");
-        let findings = CreditCard::new().detect(&text);
+        let findings = detect(&CreditCard::new(), &text);
         assert_eq!(findings.len(), 1, "{card}");
         assert_eq!(findings[0].span.text(&text), card);
         assert_eq!(findings[0].entity, EntityType::CREDIT_CARD);
@@ -290,7 +290,7 @@ fn finds_a_card_number_formatted_with_spaces_or_hyphens() {
 #[test]
 fn finds_card_numbers_next_to_other_numbers() {
     let text = "4012888888881881 4012-8888-8888-1881 4012 8888 8888 1881";
-    assert_eq!(CreditCard::new().detect(text).len(), 3);
+    assert_eq!(detect(&CreditCard::new(), text).len(), 3);
     for (text, card) in [
         ("4111 1111 1111 1111 123", "4111 1111 1111 1111"),
         ("12 4111 1111 1111 1111", "4111 1111 1111 1111"),
@@ -298,7 +298,7 @@ fn finds_card_numbers_next_to_other_numbers() {
         ("UATP 122000000000003", "122000000000003"),
         ("2221000000000009", "2221000000000009"),
     ] {
-        let findings = CreditCard::new().detect(text);
+        let findings = detect(&CreditCard::new(), text);
         assert_eq!(findings.len(), 1, "{text}");
         assert_eq!(findings[0].span.text(text), card);
     }
@@ -314,7 +314,7 @@ fn does_not_find_numbers_that_fail_the_card_checks() {
         "2220000000000000",               // below the Mastercard 2-series
         "2721000000000004",               // above it
     ] {
-        let findings = CreditCard::new().detect(text);
+        let findings = detect(&CreditCard::new(), text);
         assert_eq!(findings, Vec::<Finding>::new(), "{text}");
     }
 }
@@ -322,18 +322,24 @@ fn does_not_find_numbers_that_fail_the_card_checks() {
 #[test]
 fn does_not_find_a_card_number_inside_a_word() {
     assert_eq!(
-        CreditCard::new().detect("x4111111111111111"),
+        detect(&CreditCard::new(), "x4111111111111111"),
         Vec::<Finding>::new()
     );
     assert_eq!(
-        CreditCard::new().detect("4111111111111111x"),
+        detect(&CreditCard::new(), "4111111111111111x"),
         Vec::<Finding>::new()
     );
 }
 
+fn detect(detector: &impl Detector, text: &str) -> Vec<Finding> {
+    let context = AnalysisContext::new(text);
+    detector.detect(&context)
+}
+
 fn found<'a>(detector: &impl Detector, text: &'a str) -> Vec<&'a str> {
+    let context = AnalysisContext::new(text);
     detector
-        .detect(text)
+        .detect(&context)
         .iter()
         .map(|finding| finding.span.text(text))
         .collect()
@@ -777,7 +783,7 @@ fn finds_australian_company_numbers() {
         ("005 499 981", "005 499 981"),
         ("ACN: 005 499 981.", "005 499 981"),
     ] {
-        let findings = AuAcn::new().detect(text);
+        let findings = detect(&AuAcn::new(), text);
         assert_eq!(findings.len(), 1, "{text}");
         assert_eq!(findings[0].span.text(text), number);
         assert_eq!(findings[0].entity, EntityType::AU_ACN);
@@ -809,7 +815,7 @@ fn finds_australian_tax_file_numbers() {
         ("876 543 210", "876 543 210"),
         ("TFN: 876 543 210.", "876 543 210"),
     ] {
-        let findings = AuTfn::new().detect(text);
+        let findings = detect(&AuTfn::new(), text);
         assert_eq!(findings.len(), 1, "{text}");
         assert_eq!(findings[0].span.text(text), number);
         assert_eq!(findings[0].entity, EntityType::AU_TFN);
@@ -841,7 +847,7 @@ fn finds_australian_medicare_numbers() {
         ("2123 45670 1", "2123 45670 1"),
         ("Medicare: 2123 45670 1.", "2123 45670 1"),
     ] {
-        let findings = AuMedicare::new().detect(text);
+        let findings = detect(&AuMedicare::new(), text);
         assert_eq!(findings.len(), 1, "{text}");
         assert_eq!(findings[0].span.text(text), number);
         assert_eq!(findings[0].entity, EntityType::AU_MEDICARE);
@@ -939,7 +945,7 @@ fn finds_swedish_personal_identity_numbers() {
         ("Here's my personnummer 200109022392.", "200109022392"),
         ("20110925-2385", "20110925-2385"),
     ] {
-        let findings = SePersonnummer::new().detect(text);
+        let findings = detect(&SePersonnummer::new(), text);
         assert_eq!(findings.len(), 1, "{text}");
         assert_eq!(findings[0].span.text(text), number);
         assert_eq!(findings[0].entity, EntityType::SE_PERSONNUMMER);
@@ -983,7 +989,7 @@ fn finds_korean_resident_registration_numbers() {
         ("0509122000019", "0509122000019"),
         ("His RRN is 9601211021413", "9601211021413"),
     ] {
-        let findings = KrRrn::new().detect(text);
+        let findings = detect(&KrRrn::new(), text);
         assert_eq!(findings.len(), 1, "{text}");
         assert_eq!(findings[0].span.text(text), number);
         assert_eq!(findings[0].entity, EntityType::KR_RRN);
@@ -1022,7 +1028,7 @@ fn finds_singapore_nric_and_fin_numbers() {
         ("T1234567J", "T1234567J"),
         ("G1122144R", "G1122144R"),
     ] {
-        let findings = SgNricFin::new().detect(text);
+        let findings = detect(&SgNricFin::new(), text);
         assert_eq!(findings.len(), 1, "{text}");
         assert_eq!(findings[0].span.text(text), number);
         assert_eq!(findings[0].entity, EntityType::SG_NRIC_FIN);
@@ -1055,7 +1061,7 @@ fn finds_korean_business_registration_numbers() {
         ("104-82-13138", "104-82-13138"),
         ("My BRN is 104-86-56659", "104-86-56659"),
     ] {
-        let findings = KrBrn::new().detect(text);
+        let findings = detect(&KrBrn::new(), text);
         assert_eq!(findings.len(), 1, "{text}");
         assert_eq!(findings[0].span.text(text), number);
         assert_eq!(findings[0].entity, EntityType::KR_BRN);
@@ -1104,7 +1110,7 @@ fn finds_german_vat_ids() {
             "DE 136 695 976",
         ),
     ] {
-        let findings = DeVatId::new().detect(text);
+        let findings = detect(&DeVatId::new(), text);
         assert_eq!(findings.len(), 1, "{text}");
         assert_eq!(findings[0].span.text(text), number);
         assert_eq!(findings[0].entity, EntityType::DE_VAT_ID);
@@ -1138,7 +1144,7 @@ fn finds_italian_vat_codes() {
         ("IT 01333550323", "IT 01333550323"),
         ("P.IVA: IT01333550323.", "IT01333550323"),
     ] {
-        let findings = ItVatCode::new().detect(text);
+        let findings = detect(&ItVatCode::new(), text);
         assert_eq!(findings.len(), 1, "{text}");
         assert_eq!(findings[0].span.text(text), code);
         assert_eq!(findings[0].entity, EntityType::IT_VAT_CODE);
@@ -1177,7 +1183,7 @@ fn finds_indian_gstins() {
             "27AAPFU0939F1ZV",
         ),
     ] {
-        let findings = InGstin::new().detect(text);
+        let findings = detect(&InGstin::new(), text);
         assert_eq!(findings.len(), 1, "{text}");
         assert_eq!(findings[0].span.text(text), number);
         assert_eq!(findings[0].entity, EntityType::IN_GSTIN);
@@ -1244,7 +1250,8 @@ fn custom_detectors_are_run_and_attributed() {
             "greeting"
         }
 
-        fn detect(&self, text: &str) -> Vec<Finding> {
+        fn detect(&self, context: &AnalysisContext<'_>) -> Vec<Finding> {
+            let text = context.text();
             text.match_indices("hello")
                 .map(|(start, found)| {
                     Finding::new(
@@ -1277,7 +1284,7 @@ impl Detector for Fixed {
         "fixed"
     }
 
-    fn detect(&self, _text: &str) -> Vec<Finding> {
+    fn detect(&self, _context: &AnalysisContext<'_>) -> Vec<Finding> {
         self.0.clone()
     }
 }

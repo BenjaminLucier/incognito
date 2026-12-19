@@ -2,7 +2,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use crate::{Detector, EntityType, Finding, Span};
+use crate::{AnalysisContext, Detector, EntityType, Finding, Span};
 
 /// Finds International Bank Account Numbers such as `GB82 WEST 1234 5698 7654 32`.
 ///
@@ -14,7 +14,8 @@ use crate::{Detector, EntityType, Finding, Span};
 /// ```
 /// use incognito::{Detector, EntityType, Iban};
 ///
-/// let findings = Iban::new().detect("Pay GB82 WEST 1234 5698 7654 32 today.");
+/// let context = incognito::AnalysisContext::new("Pay GB82 WEST 1234 5698 7654 32 today.");
+/// let findings = Iban::new().detect(&context);
 /// assert_eq!(findings.len(), 1);
 /// assert_eq!(findings[0].entity, EntityType::IBAN_CODE);
 /// ```
@@ -34,7 +35,8 @@ impl Detector for Iban {
         "iban"
     }
 
-    fn detect(&self, text: &str) -> Vec<Finding> {
+    fn detect(&self, context: &AnalysisContext<'_>) -> Vec<Finding> {
+        let text = context.text();
         START
             .find_iter(text)
             .filter_map(|found| {

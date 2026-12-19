@@ -2,7 +2,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use crate::{Detector, EntityType, Finding, Span};
+use crate::{AnalysisContext, Detector, EntityType, Finding, Span};
 
 /// Finds Australian business numbers (ABN), such as `51 824 753 556`.
 ///
@@ -13,7 +13,8 @@ use crate::{Detector, EntityType, Finding, Span};
 /// ```
 /// use incognito::{AuAbn, Detector, EntityType};
 ///
-/// let findings = AuAbn::new().detect("ABN 51 824 753 556 on file.");
+/// let context = incognito::AnalysisContext::new("ABN 51 824 753 556 on file.");
+/// let findings = AuAbn::new().detect(&context);
 /// assert_eq!(findings.len(), 1);
 /// assert_eq!(findings[0].entity, EntityType::AU_ABN);
 /// ```
@@ -33,7 +34,8 @@ impl Detector for AuAbn {
         "au_abn"
     }
 
-    fn detect(&self, text: &str) -> Vec<Finding> {
+    fn detect(&self, context: &AnalysisContext<'_>) -> Vec<Finding> {
+        let text = context.text();
         ABN.find_iter(text)
             .filter(|found| is_abn(found.as_str().as_bytes()))
             .map(|found| {

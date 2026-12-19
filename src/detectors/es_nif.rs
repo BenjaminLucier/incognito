@@ -2,7 +2,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use crate::{Detector, EntityType, Finding, Span};
+use crate::{AnalysisContext, Detector, EntityType, Finding, Span};
 
 /// Finds Spanish tax identification numbers (NIF, the DNI of citizens), such as `12345678Z`.
 ///
@@ -12,7 +12,8 @@ use crate::{Detector, EntityType, Finding, Span};
 /// ```
 /// use incognito::{Detector, EntityType, EsNif};
 ///
-/// let findings = EsNif::new().detect("DNI 12345678Z on file.");
+/// let context = incognito::AnalysisContext::new("DNI 12345678Z on file.");
+/// let findings = EsNif::new().detect(&context);
 /// assert_eq!(findings.len(), 1);
 /// assert_eq!(findings[0].entity, EntityType::ES_NIF);
 /// ```
@@ -32,7 +33,8 @@ impl Detector for EsNif {
         "es_nif"
     }
 
-    fn detect(&self, text: &str) -> Vec<Finding> {
+    fn detect(&self, context: &AnalysisContext<'_>) -> Vec<Finding> {
+        let text = context.text();
         NIF.find_iter(text)
             .filter(|found| is_nif(found.as_str()))
             .map(|found| {

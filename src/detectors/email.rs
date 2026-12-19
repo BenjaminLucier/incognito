@@ -2,7 +2,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use crate::{Detector, EntityType, Finding, Span};
+use crate::{AnalysisContext, Detector, EntityType, Finding, Span};
 
 /// Finds email addresses such as `jane.doe+alerts@example.co.uk`.
 ///
@@ -16,7 +16,8 @@ use crate::{Detector, EntityType, Finding, Span};
 /// ```
 /// use incognito::{Detector, EmailAddress, EntityType};
 ///
-/// let findings = EmailAddress::new().detect("Write to jane@example.com.");
+/// let context = incognito::AnalysisContext::new("Write to jane@example.com.");
+/// let findings = EmailAddress::new().detect(&context);
 /// assert_eq!(findings.len(), 1);
 /// assert_eq!(findings[0].entity, EntityType::EMAIL_ADDRESS);
 /// ```
@@ -36,7 +37,8 @@ impl Detector for EmailAddress {
         "email_address"
     }
 
-    fn detect(&self, text: &str) -> Vec<Finding> {
+    fn detect(&self, context: &AnalysisContext<'_>) -> Vec<Finding> {
+        let text = context.text();
         EMAIL
             .find_iter(text)
             .map(|found| {

@@ -2,7 +2,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use crate::{Detector, EntityType, Finding, Span};
+use crate::{AnalysisContext, Detector, EntityType, Finding, Span};
 
 /// The score of an NRIC or FIN: a number in this shape passes the check one time in eleven.
 const SCORE: f32 = 0.5;
@@ -16,7 +16,8 @@ const SCORE: f32 = 0.5;
 /// ```
 /// use incognito::{Detector, EntityType, SgNricFin};
 ///
-/// let findings = SgNricFin::new().detect("NRIC S2740116C on file.");
+/// let context = incognito::AnalysisContext::new("NRIC S2740116C on file.");
+/// let findings = SgNricFin::new().detect(&context);
 /// assert_eq!(findings.len(), 1);
 /// assert_eq!(findings[0].entity, EntityType::SG_NRIC_FIN);
 /// ```
@@ -36,7 +37,8 @@ impl Detector for SgNricFin {
         "sg_nric_fin"
     }
 
-    fn detect(&self, text: &str) -> Vec<Finding> {
+    fn detect(&self, context: &AnalysisContext<'_>) -> Vec<Finding> {
+        let text = context.text();
         NRIC.find_iter(text)
             .filter(|found| is_nric(found.as_str().as_bytes()))
             .map(|found| {

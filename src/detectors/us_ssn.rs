@@ -2,7 +2,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use crate::{Detector, EntityType, Finding, Span};
+use crate::{AnalysisContext, Detector, EntityType, Finding, Span};
 
 /// Finds US Social Security numbers written as `219-09-9999`.
 ///
@@ -13,7 +13,8 @@ use crate::{Detector, EntityType, Finding, Span};
 /// ```
 /// use incognito::{Detector, EntityType, UsSsn};
 ///
-/// let findings = UsSsn::new().detect("SSN 219-09-9999 on file.");
+/// let context = incognito::AnalysisContext::new("SSN 219-09-9999 on file.");
+/// let findings = UsSsn::new().detect(&context);
 /// assert_eq!(findings.len(), 1);
 /// assert_eq!(findings[0].entity, EntityType::US_SSN);
 /// ```
@@ -33,7 +34,8 @@ impl Detector for UsSsn {
         "us_ssn"
     }
 
-    fn detect(&self, text: &str) -> Vec<Finding> {
+    fn detect(&self, context: &AnalysisContext<'_>) -> Vec<Finding> {
+        let text = context.text();
         SSN.find_iter(text)
             .filter(|found| is_issuable(found.as_str()) && !in_a_chain(text, found.range()))
             .map(|found| {

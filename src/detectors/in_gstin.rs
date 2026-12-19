@@ -2,7 +2,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use crate::{Detector, EntityType, Finding, Span};
+use crate::{AnalysisContext, Detector, EntityType, Finding, Span};
 
 /// Finds Indian goods and services tax identification numbers (GSTIN), such as
 /// `27AAPFU0939F1ZV`.
@@ -15,7 +15,8 @@ use crate::{Detector, EntityType, Finding, Span};
 /// ```
 /// use incognito::{Detector, EntityType, InGstin};
 ///
-/// let findings = InGstin::new().detect("GSTIN 27AAPFU0939F1ZV on the invoice.");
+/// let context = incognito::AnalysisContext::new("GSTIN 27AAPFU0939F1ZV on the invoice.");
+/// let findings = InGstin::new().detect(&context);
 /// assert_eq!(findings.len(), 1);
 /// assert_eq!(findings[0].entity, EntityType::IN_GSTIN);
 /// ```
@@ -35,7 +36,8 @@ impl Detector for InGstin {
         "in_gstin"
     }
 
-    fn detect(&self, text: &str) -> Vec<Finding> {
+    fn detect(&self, context: &AnalysisContext<'_>) -> Vec<Finding> {
+        let text = context.text();
         GSTIN
             .find_iter(text)
             .filter(|found| is_gstin(found.as_str().as_bytes()))

@@ -3,7 +3,7 @@ use std::sync::LazyLock;
 use regex::Regex;
 
 use crate::calendar::days_in;
-use crate::{Detector, EntityType, Finding, Span};
+use crate::{AnalysisContext, Detector, EntityType, Finding, Span};
 
 /// Finds Korean resident registration numbers (RRN), such as `960121-1021413`.
 ///
@@ -16,7 +16,8 @@ use crate::{Detector, EntityType, Finding, Span};
 /// ```
 /// use incognito::{Detector, EntityType, KrRrn};
 ///
-/// let findings = KrRrn::new().detect("RRN 960121-1021413 on file.");
+/// let context = incognito::AnalysisContext::new("RRN 960121-1021413 on file.");
+/// let findings = KrRrn::new().detect(&context);
 /// assert_eq!(findings.len(), 1);
 /// assert_eq!(findings[0].entity, EntityType::KR_RRN);
 /// ```
@@ -36,7 +37,8 @@ impl Detector for KrRrn {
         "kr_rrn"
     }
 
-    fn detect(&self, text: &str) -> Vec<Finding> {
+    fn detect(&self, context: &AnalysisContext<'_>) -> Vec<Finding> {
+        let text = context.text();
         RRN.find_iter(text)
             .filter(|found| is_rrn(found.as_str().as_bytes()))
             .map(|found| {

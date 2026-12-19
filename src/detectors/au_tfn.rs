@@ -2,7 +2,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use crate::{Detector, EntityType, Finding, Span};
+use crate::{AnalysisContext, Detector, EntityType, Finding, Span};
 
 /// The score of a TFN: nine digits in this shape pass the check one time in eleven.
 const SCORE: f32 = 0.5;
@@ -15,7 +15,8 @@ const SCORE: f32 = 0.5;
 /// ```
 /// use incognito::{AuTfn, Detector, EntityType};
 ///
-/// let findings = AuTfn::new().detect("TFN 876 543 210 on file.");
+/// let context = incognito::AnalysisContext::new("TFN 876 543 210 on file.");
+/// let findings = AuTfn::new().detect(&context);
 /// assert_eq!(findings.len(), 1);
 /// assert_eq!(findings[0].entity, EntityType::AU_TFN);
 /// ```
@@ -35,7 +36,8 @@ impl Detector for AuTfn {
         "au_tfn"
     }
 
-    fn detect(&self, text: &str) -> Vec<Finding> {
+    fn detect(&self, context: &AnalysisContext<'_>) -> Vec<Finding> {
+        let text = context.text();
         TFN.find_iter(text)
             .filter(|found| is_tfn(found.as_str().as_bytes()))
             .map(|found| {
