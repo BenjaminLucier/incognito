@@ -24,6 +24,7 @@
   - [Australian company numbers](detectors/au-acn.md)
   - [Australian tax file numbers](detectors/au-tfn.md)
   - [Australian Medicare numbers](detectors/au-medicare.md)
+  - [Finnish personal identity codes](detectors/fi-personal-identity-code.md)
   - [Phone numbers](detectors/phone-number.md)
   - [UUIDs](detectors/uuid.md)
   - [URLs](detectors/url.md)

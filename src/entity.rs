@@ -48,6 +48,8 @@ impl EntityType {
     pub const AU_TFN: Self = Self(Cow::Borrowed("AU_TFN"));
     /// An Australian Medicare card number, found by [`AuMedicare`](crate::AuMedicare).
     pub const AU_MEDICARE: Self = Self(Cow::Borrowed("AU_MEDICARE"));
+    /// A Finnish personal identity code, found by [`FiPersonalIdentityCode`](crate::FiPersonalIdentityCode).
+    pub const FI_PERSONAL_IDENTITY_CODE: Self = Self(Cow::Borrowed("FI_PERSONAL_IDENTITY_CODE"));
     /// A cryptocurrency address, found by [`Crypto`](crate::Crypto).
     pub const CRYPTO: Self = Self(Cow::Borrowed("CRYPTO"));
     /// A URL, found by [`Url`](crate::Url).

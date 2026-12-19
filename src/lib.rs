@@ -26,6 +26,7 @@
 //!   it off, with `cli`, using `default-features = false`.
 #![cfg_attr(docsrs, feature(doc_cfg))]
 
+mod calendar;
 mod detector;
 mod detectors;
 mod engine;
@@ -39,8 +40,9 @@ pub use detector::Detector;
 #[cfg_attr(docsrs, doc(cfg(feature = "phone")))]
 pub use detectors::PhoneNumber;
 pub use detectors::{
-    AuAbn, AuAcn, AuMedicare, AuTfn, CreditCard, Crypto, EmailAddress, EsNie, EsNif, Iban,
-    InAadhaar, IpAddress, ItFiscalCode, MacAddress, PlPesel, UkNhs, Url, UsSsn, Uuid,
+    AuAbn, AuAcn, AuMedicare, AuTfn, CreditCard, Crypto, EmailAddress, EsNie, EsNif,
+    FiPersonalIdentityCode, Iban, InAadhaar, IpAddress, ItFiscalCode, MacAddress, PlPesel, UkNhs,
+    Url, UsSsn, Uuid,
 };
 pub use engine::Engine;
 pub use entity::EntityType;

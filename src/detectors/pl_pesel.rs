@@ -2,6 +2,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
+use crate::calendar::days_in;
 use crate::{Detector, EntityType, Finding, Span};
 
 /// Finds Polish national identification numbers (PESEL), such as `44051401458`.
@@ -72,19 +73,6 @@ fn is_pesel(pesel: &[u8]) -> bool {
         .map(|(digit, weight)| digit * weight)
         .sum();
     (1..=days_in(century + year, month)).contains(&day) && (10 - weighted % 10) % 10 == digits[10]
-}
-
-/// The days in `month` of `year`, or none for a month that doesn't exist.
-fn days_in(year: u32, month: u32) -> u32 {
-    match month {
-        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
-        4 | 6 | 9 | 11 => 30,
-        2 if year.is_multiple_of(4) && (!year.is_multiple_of(100) || year.is_multiple_of(400)) => {
-            29
-        }
-        2 => 28,
-        _ => 0,
-    }
 }
 
 static PESEL: LazyLock<Regex> =

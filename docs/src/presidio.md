@@ -48,3 +48,4 @@ Africa, Thailand, Turkey and Germany, and a group of medical terms. Of these, th
 | `AU_ACN` | [Differs](detectors/au-acn.md#differences-from-presidio) |
 | `AU_TFN` | [Differs](detectors/au-tfn.md#differences-from-presidio) |
 | `AU_MEDICARE` | [Differs](detectors/au-medicare.md#differences-from-presidio) |
+| `FI_PERSONAL_IDENTITY_CODE` | [Differs](detectors/fi-personal-identity-code.md#differences-from-presidio) |

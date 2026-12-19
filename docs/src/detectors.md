@@ -18,6 +18,7 @@
 | `AU_ACN` | Australian company numbers (ACN) | 3-3-3 groups, check digit | [Australian company numbers](detectors/au-acn.md) |
 | `AU_TFN` | Australian tax file numbers (TFN) | 3-3-3 groups, mod 11 | [Australian tax file numbers](detectors/au-tfn.md) |
 | `AU_MEDICARE` | Australian Medicare card numbers | 4-5-1 groups, check digit | [Australian Medicare numbers](detectors/au-medicare.md) |
+| `FI_PERSONAL_IDENTITY_CODE` | Finnish personal identity codes (henkilötunnus) | date, mod 31 check character | [Finnish personal identity codes](detectors/fi-personal-identity-code.md) |
 | `PHONE_NUMBER` | telephone numbers | libphonenumber rules for the country | [Phone numbers](detectors/phone-number.md) |
 | `UUID` | universally unique identifiers | shape, version, variant | [UUIDs](detectors/uuid.md) |
 | `URL` | web addresses | scheme and host, or `www.` and a domain | [URLs](detectors/url.md) |
