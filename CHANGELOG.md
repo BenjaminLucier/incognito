@@ -5,6 +5,14 @@ All notable changes to this project are documented here. The format is based on
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.0.16](https://github.com/BenjaminLucier/incognito/compare/v0.0.15...v0.0.16) - 2026-12-19
+
+### Added
+
+- Detect German VAT IDs ([#46](https://github.com/BenjaminLucier/incognito/pull/46))
+- Detect Italian VAT codes ([#47](https://github.com/BenjaminLucier/incognito/pull/47))
+- Detect Indian GSTINs ([#48](https://github.com/BenjaminLucier/incognito/pull/48))
+
 ## [0.0.15](https://github.com/BenjaminLucier/incognito/compare/v0.0.14...v0.0.15) - 2026-12-19
 
 ### Added
