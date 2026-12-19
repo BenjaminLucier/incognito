@@ -5,6 +5,12 @@ All notable changes to this project are documented here. The format is based on
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.0.17](https://github.com/BenjaminLucier/incognito/compare/v0.0.16...v0.0.17) - 2026-12-19
+
+### Added
+
+- Share analysis context across detectors and passes ([#50](https://github.com/BenjaminLucier/incognito/pull/50))
+
 ## [0.0.16](https://github.com/BenjaminLucier/incognito/compare/v0.0.15...v0.0.16) - 2026-12-19
 
 ### Added
