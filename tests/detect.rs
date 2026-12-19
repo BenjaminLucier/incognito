@@ -2,8 +2,8 @@
 
 use incognito::{
     AuAbn, AuAcn, AuMedicare, AuTfn, CreditCard, Crypto, Detector, EmailAddress, EntityType, EsNie,
-    EsNif, Finding, Iban, InAadhaar, IpAddress, ItFiscalCode, MacAddress, PlPesel, UkNhs, Url,
-    UsSsn, Uuid,
+    EsNif, FiPersonalIdentityCode, Finding, Iban, InAadhaar, IpAddress, ItFiscalCode, MacAddress,
+    PlPesel, UkNhs, Url, UsSsn, Uuid,
 };
 
 #[test]
@@ -865,6 +865,55 @@ fn does_not_find_things_that_are_not_australian_medicare_numbers() {
     ] {
         assert_eq!(
             found(&AuMedicare::new(), text),
+            Vec::<&str>::new(),
+            "{text}"
+        );
+    }
+}
+
+#[test]
+fn finds_finnish_personal_identity_codes() {
+    for (text, code) in [
+        // These are from Presidio's tests.
+        ("010594Y9032", "010594Y9032"),
+        (
+            "My personal identity code is: 010594Y9032. Thank you.",
+            "010594Y9032",
+        ),
+        ("010594Y9021", "010594Y9021"),
+        ("020594X903P", "020594X903P"),
+        ("020594X903P is my hetu.", "020594X903P"),
+        ("Here's my henkilötunnus 020594X902N.", "020594X902N"),
+        ("030594W903B", "030594W903B"),
+        ("030694W9024", "030694W9024"),
+        ("040594V9030", "040594V9030"),
+        ("020594x903p", "020594x903p"),
+    ] {
+        let findings = incognito::Engine::new().detect(text);
+        assert_eq!(findings.len(), 1, "{text}");
+        assert_eq!(findings[0].span.text(text), code);
+        assert_eq!(findings[0].entity, EntityType::FI_PERSONAL_IDENTITY_CODE);
+    }
+}
+
+#[test]
+fn does_not_find_things_that_are_not_finnish_personal_identity_codes() {
+    for text in [
+        // The check character is wrong.
+        "010594Y9033",
+        // Not a date.
+        "310694Y9032",
+        "000594Y9032",
+        "290295Y9032",
+        // Not a century sign.
+        "010594G9032",
+        // Too long or short, or no break.
+        "010594Y90322",
+        "010594Y903",
+        "code is030594W903B",
+    ] {
+        assert_eq!(
+            found(&FiPersonalIdentityCode::new(), text),
             Vec::<&str>::new(),
             "{text}"
         );
