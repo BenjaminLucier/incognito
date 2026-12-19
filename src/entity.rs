@@ -58,6 +58,8 @@ impl EntityType {
     pub const SG_NRIC_FIN: Self = Self(Cow::Borrowed("SG_NRIC_FIN"));
     /// A Korean business registration number, found by [`KrBrn`](crate::KrBrn).
     pub const KR_BRN: Self = Self(Cow::Borrowed("KR_BRN"));
+    /// A German VAT identification number, found by [`DeVatId`](crate::DeVatId).
+    pub const DE_VAT_ID: Self = Self(Cow::Borrowed("DE_VAT_ID"));
     /// A cryptocurrency address, found by [`Crypto`](crate::Crypto).
     pub const CRYPTO: Self = Self(Cow::Borrowed("CRYPTO"));
     /// A URL, found by [`Url`](crate::Url).

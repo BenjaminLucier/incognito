@@ -1,9 +1,10 @@
 //! Detection: what the built-in detectors find, and how the engine resolves findings.
 
 use incognito::{
-    AuAbn, AuAcn, AuMedicare, AuTfn, CreditCard, Crypto, Detector, EmailAddress, EntityType, EsNie,
-    EsNif, FiPersonalIdentityCode, Finding, Iban, InAadhaar, IpAddress, ItFiscalCode, KrBrn, KrRrn,
-    MacAddress, PlPesel, SePersonnummer, SgNricFin, UkNhs, Url, UsSsn, Uuid,
+    AuAbn, AuAcn, AuMedicare, AuTfn, CreditCard, Crypto, DeVatId, Detector, EmailAddress,
+    EntityType, EsNie, EsNif, FiPersonalIdentityCode, Finding, Iban, InAadhaar, IpAddress,
+    ItFiscalCode, KrBrn, KrRrn, MacAddress, PlPesel, SePersonnummer, SgNricFin, UkNhs, Url, UsSsn,
+    Uuid,
 };
 
 #[test]
@@ -1077,6 +1078,54 @@ fn does_not_find_things_that_are_not_korean_business_registration_numbers() {
         "1-104-86-56659",
     ] {
         assert_eq!(found(&KrBrn::new(), text), Vec::<&str>::new(), "{text}");
+    }
+}
+
+#[test]
+fn finds_german_vat_ids() {
+    for (text, number) in [
+        // These are from Presidio's tests.
+        ("DE136695976", "DE136695976"),
+        ("DE129273398", "DE129273398"),
+        ("DE123456788", "DE123456788"),
+        ("DE111111117", "DE111111117"),
+        ("USt-IdNr.: DE136695976", "DE136695976"),
+        (
+            "Bitte angeben: DE129273398 auf der Rechnung.",
+            "DE129273398",
+        ),
+        ("de136695976", "de136695976"),
+        ("DE 136 695 976", "DE 136 695 976"),
+        ("DE-136-695-976", "DE-136-695-976"),
+        ("DE.136.695.976", "DE.136.695.976"),
+        ("DE 136-695.976", "DE 136-695.976"),
+        (
+            "Rechnung USt-IdNr. DE 136 695 976 von Beispiel GmbH",
+            "DE 136 695 976",
+        ),
+    ] {
+        let findings = DeVatId::new().detect(text);
+        assert_eq!(findings.len(), 1, "{text}");
+        assert_eq!(findings[0].span.text(text), number);
+        assert_eq!(findings[0].entity, EntityType::DE_VAT_ID);
+    }
+}
+
+#[test]
+fn does_not_find_things_that_are_not_german_vat_ids() {
+    for text in [
+        // The check digit is wrong. Presidio reports these by default.
+        "DE123456789",
+        "DE987654321",
+        "DE100000001",
+        // The wrong country, too short or too long.
+        "AT123456789",
+        "FR12345678901",
+        "DE12345678",
+        "DE1234567890",
+        "136695976",
+    ] {
+        assert_eq!(found(&DeVatId::new(), text), Vec::<&str>::new(), "{text}");
     }
 }
 
