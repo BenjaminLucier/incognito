@@ -31,6 +31,7 @@
   - [Korean business registration numbers](detectors/kr-brn.md)
   - [German VAT IDs](detectors/de-vat-id.md)
   - [Italian VAT codes](detectors/it-vat-code.md)
+  - [Indian GSTINs](detectors/in-gstin.md)
   - [Phone numbers](detectors/phone-number.md)
   - [UUIDs](detectors/uuid.md)
   - [URLs](detectors/url.md)

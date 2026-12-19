@@ -2,7 +2,7 @@
 
 use incognito::{
     AuAbn, AuAcn, AuMedicare, AuTfn, CreditCard, Crypto, DeVatId, Detector, EmailAddress,
-    EntityType, EsNie, EsNif, FiPersonalIdentityCode, Finding, Iban, InAadhaar, IpAddress,
+    EntityType, EsNie, EsNif, FiPersonalIdentityCode, Finding, Iban, InAadhaar, InGstin, IpAddress,
     ItFiscalCode, ItVatCode, KrBrn, KrRrn, MacAddress, PlPesel, SePersonnummer, SgNricFin, UkNhs,
     Url, UsSsn, Uuid,
 };
@@ -1160,6 +1160,47 @@ fn does_not_find_things_that_are_not_italian_vat_codes() {
         "IT013335503233",
     ] {
         assert_eq!(found(&ItVatCode::new(), text), Vec::<&str>::new(), "{text}");
+    }
+}
+
+#[test]
+fn finds_indian_gstins() {
+    for (text, number) in [
+        ("27AAPFU0939F1ZV", "27AAPFU0939F1ZV"),
+        ("24AAACC1206D1ZM", "24AAACC1206D1ZM"),
+        ("07AABCS1429B1ZW", "07AABCS1429B1ZW"),
+        ("29AAGCB7383J1Z4", "29AAGCB7383J1Z4"),
+        ("19AABCT1332L1ZB", "19AABCT1332L1ZB"),
+        ("24aaacc1206d1zm", "24aaacc1206d1zm"),
+        (
+            "My GSTIN number is 27AAPFU0939F1ZV for registration",
+            "27AAPFU0939F1ZV",
+        ),
+    ] {
+        let findings = InGstin::new().detect(text);
+        assert_eq!(findings.len(), 1, "{text}");
+        assert_eq!(findings[0].span.text(text), number);
+        assert_eq!(findings[0].entity, EntityType::IN_GSTIN);
+    }
+}
+
+#[test]
+fn does_not_find_things_that_are_not_indian_gstins() {
+    for text in [
+        // The check character is wrong. These are Presidio's examples.
+        "27ABCDE1234F1Z5",
+        "07PQRST6789K1Z2",
+        "27AAPFU0939F1ZW",
+        // These are from Presidio's tests.
+        "27ABCDE1234F1Z",
+        "27ABCDE1234F1Z55",
+        "00ABCDE1234F1Z5",
+        "39ABCDE1234F1Z5",
+        "27ABCDE1234F1Y5",
+        "123456789012345",
+        "ABCDEFGHIJKLMNO",
+    ] {
+        assert_eq!(found(&InGstin::new(), text), Vec::<&str>::new(), "{text}");
     }
 }
 

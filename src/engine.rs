@@ -2,9 +2,9 @@
 use crate::PhoneNumber;
 use crate::{
     AuAbn, AuAcn, AuMedicare, AuTfn, CreditCard, Crypto, DeVatId, Detector, EmailAddress, EsNie,
-    EsNif, FiPersonalIdentityCode, Finding, Iban, InAadhaar, IpAddress, ItFiscalCode, ItVatCode,
-    KrBrn, KrRrn, MacAddress, PlPesel, SePersonnummer, SgNricFin, Strategy, UkNhs, Url, UsSsn,
-    Uuid, redact,
+    EsNif, FiPersonalIdentityCode, Finding, Iban, InAadhaar, InGstin, IpAddress, ItFiscalCode,
+    ItVatCode, KrBrn, KrRrn, MacAddress, PlPesel, SePersonnummer, SgNricFin, Strategy, UkNhs, Url,
+    UsSsn, Uuid, redact,
 };
 
 /// A set of [`Detector`]s that finds personal data in text.
@@ -38,6 +38,7 @@ impl Engine {
                 Box::new(IpAddress::new()),
                 Box::new(MacAddress::new()),
                 Box::new(UsSsn::new()),
+                Box::new(InGstin::new()),
                 Box::new(ItVatCode::new()),
                 Box::new(DeVatId::new()),
                 Box::new(KrBrn::new()),
