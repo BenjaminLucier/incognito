@@ -3,8 +3,8 @@
 use incognito::{
     AuAbn, AuAcn, AuMedicare, AuTfn, CreditCard, Crypto, DeVatId, Detector, EmailAddress,
     EntityType, EsNie, EsNif, FiPersonalIdentityCode, Finding, Iban, InAadhaar, IpAddress,
-    ItFiscalCode, KrBrn, KrRrn, MacAddress, PlPesel, SePersonnummer, SgNricFin, UkNhs, Url, UsSsn,
-    Uuid,
+    ItFiscalCode, ItVatCode, KrBrn, KrRrn, MacAddress, PlPesel, SePersonnummer, SgNricFin, UkNhs,
+    Url, UsSsn, Uuid,
 };
 
 #[test]
@@ -1126,6 +1126,40 @@ fn does_not_find_things_that_are_not_german_vat_ids() {
         "136695976",
     ] {
         assert_eq!(found(&DeVatId::new(), text), Vec::<&str>::new(), "{text}");
+    }
+}
+
+#[test]
+fn finds_italian_vat_codes() {
+    for (text, code) in [
+        // Presidio's valid test code, with the IT in front.
+        ("IT01333550323", "IT01333550323"),
+        ("it01333550323", "it01333550323"),
+        ("IT 01333550323", "IT 01333550323"),
+        ("P.IVA: IT01333550323.", "IT01333550323"),
+    ] {
+        let findings = ItVatCode::new().detect(text);
+        assert_eq!(findings.len(), 1, "{text}");
+        assert_eq!(findings[0].span.text(text), code);
+        assert_eq!(findings[0].entity, EntityType::IT_VAT_CODE);
+    }
+}
+
+#[test]
+fn does_not_find_things_that_are_not_italian_vat_codes() {
+    for text in [
+        // These are from Presidio's tests, with the IT in front.
+        "IT00000000000",
+        "IT00000000001",
+        // Written without the IT.
+        "01333550323",
+        // The check digit is wrong.
+        "IT01333550324",
+        // Too long or short.
+        "IT0133355032",
+        "IT013335503233",
+    ] {
+        assert_eq!(found(&ItVatCode::new(), text), Vec::<&str>::new(), "{text}");
     }
 }
 
