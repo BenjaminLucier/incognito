@@ -60,6 +60,8 @@ impl EntityType {
     pub const KR_BRN: Self = Self(Cow::Borrowed("KR_BRN"));
     /// A German VAT identification number, found by [`DeVatId`](crate::DeVatId).
     pub const DE_VAT_ID: Self = Self(Cow::Borrowed("DE_VAT_ID"));
+    /// An Italian VAT code, found by [`ItVatCode`](crate::ItVatCode).
+    pub const IT_VAT_CODE: Self = Self(Cow::Borrowed("IT_VAT_CODE"));
     /// A cryptocurrency address, found by [`Crypto`](crate::Crypto).
     pub const CRYPTO: Self = Self(Cow::Borrowed("CRYPTO"));
     /// A URL, found by [`Url`](crate::Url).
