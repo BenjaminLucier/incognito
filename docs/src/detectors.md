@@ -22,6 +22,7 @@
 | `SE_PERSONNUMMER` | Swedish personal identity numbers (personnummer) | date, Luhn | [Swedish personal identity numbers](detectors/se-personnummer.md) |
 | `KR_RRN` | Korean resident registration numbers (RRN) | date, region, check digit | [Korean resident registration numbers](detectors/kr-rrn.md) |
 | `SG_NRIC_FIN` | Singapore NRIC and FIN numbers | letter, 7 digits, check letter | [Singapore NRIC and FIN numbers](detectors/sg-nric-fin.md) |
+| `KR_BRN` | Korean business registration numbers (BRN) | 3-2-5 groups, check digit | [Korean business registration numbers](detectors/kr-brn.md) |
 | `PHONE_NUMBER` | telephone numbers | libphonenumber rules for the country | [Phone numbers](detectors/phone-number.md) |
 | `UUID` | universally unique identifiers | shape, version, variant | [UUIDs](detectors/uuid.md) |
 | `URL` | web addresses | scheme and host, or `www.` and a domain | [URLs](detectors/url.md) |

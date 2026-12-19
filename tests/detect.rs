@@ -2,7 +2,7 @@
 
 use incognito::{
     AuAbn, AuAcn, AuMedicare, AuTfn, CreditCard, Crypto, Detector, EmailAddress, EntityType, EsNie,
-    EsNif, FiPersonalIdentityCode, Finding, Iban, InAadhaar, IpAddress, ItFiscalCode, KrRrn,
+    EsNif, FiPersonalIdentityCode, Finding, Iban, InAadhaar, IpAddress, ItFiscalCode, KrBrn, KrRrn,
     MacAddress, PlPesel, SePersonnummer, SgNricFin, UkNhs, Url, UsSsn, Uuid,
 };
 
@@ -1043,6 +1043,40 @@ fn does_not_find_things_that_are_not_singapore_nric_or_fin_numbers() {
         "",
     ] {
         assert_eq!(found(&SgNricFin::new(), text), Vec::<&str>::new(), "{text}");
+    }
+}
+
+#[test]
+fn finds_korean_business_registration_numbers() {
+    for (text, number) in [
+        // These are from Presidio's tests.
+        ("104-86-56659", "104-86-56659"),
+        ("104-82-13138", "104-82-13138"),
+        ("My BRN is 104-86-56659", "104-86-56659"),
+    ] {
+        let findings = KrBrn::new().detect(text);
+        assert_eq!(findings.len(), 1, "{text}");
+        assert_eq!(findings[0].span.text(text), number);
+        assert_eq!(findings[0].entity, EntityType::KR_BRN);
+    }
+}
+
+#[test]
+fn does_not_find_things_that_are_not_korean_business_registration_numbers() {
+    for text in [
+        // These are from Presidio's tests.
+        "104-86-56658",
+        "110-81-4127",
+        "110-81-412722",
+        "110-81-4127A",
+        "123-45-67890",
+        // Written together, which could be any ten digits.
+        "1048656659",
+        // Part of a chain.
+        "104-86-56659-1",
+        "1-104-86-56659",
+    ] {
+        assert_eq!(found(&KrBrn::new(), text), Vec::<&str>::new(), "{text}");
     }
 }
 

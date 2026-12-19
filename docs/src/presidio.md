@@ -52,3 +52,4 @@ Africa, Thailand, Turkey and Germany, and a group of medical terms. Of these, th
 | `SE_PERSONNUMMER` | [Differs](detectors/se-personnummer.md#differences-from-presidio) |
 | `KR_RRN` | [Differs](detectors/kr-rrn.md#differences-from-presidio) |
 | `SG_NRIC_FIN` | [Differs](detectors/sg-nric-fin.md#differences-from-presidio) |
+| `KR_BRN` | [Differs](detectors/kr-brn.md#differences-from-presidio) |

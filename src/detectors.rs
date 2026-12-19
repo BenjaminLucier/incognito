@@ -14,6 +14,7 @@ mod iban;
 mod in_aadhaar;
 mod ip_address;
 mod it_fiscal_code;
+mod kr_brn;
 mod kr_rrn;
 mod mac_address;
 #[cfg(feature = "phone")]
@@ -40,6 +41,7 @@ pub use iban::Iban;
 pub use in_aadhaar::InAadhaar;
 pub use ip_address::IpAddress;
 pub use it_fiscal_code::ItFiscalCode;
+pub use kr_brn::KrBrn;
 pub use kr_rrn::KrRrn;
 pub use mac_address::MacAddress;
 #[cfg(feature = "phone")]
