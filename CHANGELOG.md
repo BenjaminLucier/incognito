@@ -5,6 +5,16 @@ All notable changes to this project are documented here. The format is based on
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.0.15](https://github.com/BenjaminLucier/incognito/compare/v0.0.14...v0.0.15) - 2026-12-19
+
+### Added
+
+- Detect Finnish personal identity codes ([#40](https://github.com/BenjaminLucier/incognito/pull/40))
+- Detect Swedish personal identity numbers ([#41](https://github.com/BenjaminLucier/incognito/pull/41))
+- Detect Korean resident registration numbers ([#42](https://github.com/BenjaminLucier/incognito/pull/42))
+- Detect Singapore NRIC and FIN numbers ([#43](https://github.com/BenjaminLucier/incognito/pull/43))
+- Detect Korean business registration numbers ([#44](https://github.com/BenjaminLucier/incognito/pull/44))
+
 ## [0.0.14](https://github.com/BenjaminLucier/incognito/compare/v0.0.13...v0.0.14) - 2026-12-18
 
 ### Added
