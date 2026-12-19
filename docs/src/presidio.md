@@ -55,3 +55,4 @@ Africa, Thailand, Turkey and Germany, and a group of medical terms. Of these, th
 | `KR_BRN` | [Differs](detectors/kr-brn.md#differences-from-presidio) |
 | `DE_VAT_ID` | [Differs](detectors/de-vat-id.md#differences-from-presidio) |
 | `IT_VAT_CODE` | [Differs](detectors/it-vat-code.md#differences-from-presidio) |
+| `IN_GSTIN` | [Differs](detectors/in-gstin.md#differences-from-presidio) |
