@@ -388,6 +388,7 @@ fn finds_ip_addresses_without_the_punctuation_around_them() {
         ("net fe80:: up", "fe80::"),
         ("Received: IPv6:2001:db8::25 ok", "2001:db8::25"),
         ("addr:fe80::1", "fe80::1"),
+        ("foo2001:db8::10.0.0.1", "10.0.0.1"),
         ("net 10.0.0.0/8.", "10.0.0.0/8"),
         ("net 2001:db8::/32 up", "2001:db8::/32"),
         ("via fe80::1%eth0/64", "fe80::1%eth0/64"),
@@ -413,6 +414,7 @@ fn does_not_find_things_that_are_not_ip_addresses() {
         "mac aa:bb:cc:dd:ee:ff",
         "Add::add and std::net",
         "Self::add2",
+        "text2001:db8::1",
         "a :: b",
     ] {
         assert_eq!(found(&IpAddress::new(), text), Vec::<&str>::new(), "{text}");
@@ -1024,9 +1026,11 @@ fn finds_singapore_nric_and_fin_numbers() {
         ("F2346401L", "F2346401L"),
         ("NRIC S2740116C was processed", "S2740116C"),
         ("s2740116c", "s2740116c"),
-        // The check letters for T and G.
+        // The check letters for T, G and M.
         ("T1234567J", "T1234567J"),
         ("G1122144R", "G1122144R"),
+        ("M4332674T", "M4332674T"),
+        ("m4332674t", "m4332674t"),
     ] {
         let findings = detect(&SgNricFin::new(), text);
         assert_eq!(findings.len(), 1, "{text}");
@@ -1041,8 +1045,9 @@ fn does_not_find_things_that_are_not_singapore_nric_or_fin_numbers() {
         // The check letter is wrong. Presidio reports the first two.
         "T1234567Z",
         "G1122144L",
+        "M4332674D",
         "S2740116D",
-        // Not S, T, F or G.
+        // Not S, T, F, G or M.
         "A1234567Z",
         "B1234567Z",
         // Too short.

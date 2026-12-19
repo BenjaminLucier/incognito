@@ -13,7 +13,9 @@ finding.
 ## How it checks
 
 Whatever has the rough shape must parse as an address with Rust's standard library. An IPv6
-address must also hold a digit, so that code such as `Add::add` is not one.
+address must also hold a digit, so that code such as `Add::add` is not one. A label such as
+`IPv6:` or `addr:` before an IPv6 address is skipped; a word with digits such as `text2001:` is
+not a label.
 
 ## When it fails
 
@@ -27,4 +29,3 @@ Every address is redacted, including local ones such as `127.0.0.1`.
 
 - Presidio finds `::` on its own, with a low score. This crate leaves it, as it is common in code.
 - In `1.2.3.4.5` Presidio redacts the first four parts. This crate leaves the whole number.
-- In text such as `text2001:db8::1` Presidio finds nothing. This crate redacts part of it.

@@ -9,9 +9,10 @@ const SCORE: f32 = 0.5;
 
 /// Finds Singapore NRIC and FIN numbers, such as `S2740116C`.
 ///
-/// The letter S, T, F or G, seven digits and a check letter, in either case. S and T are for
-/// citizens and permanent residents, F and G for foreigners. The digits are multiplied by 2, 7, 6,
-/// 5, 4, 3 and 2 and added (with 4 more for T and G), and the sum mod 11 picks the check letter.
+/// The letter S, T, F, G or M, seven digits and a check letter, in either case. S and T are for
+/// citizens and permanent residents; F, G and M for foreigners. The digits are multiplied by 2, 7,
+/// 6, 5, 4, 3 and 2 and added (with 4 more for T and G, or 3 for M), and the sum mod 11 picks the
+/// check letter.
 ///
 /// ```
 /// use incognito::{Detector, EntityType, SgNricFin};
@@ -65,10 +66,10 @@ fn is_nric(candidate: &[u8]) -> bool {
         .zip(WEIGHTS)
         .map(|(digit, weight)| u32::from(digit - b'0') * weight)
         .sum();
-    let sum = if matches!(prefix, b'T' | b'G') {
-        sum + 4
-    } else {
-        sum
+    let sum = match prefix {
+        b'T' | b'G' => sum + 4,
+        b'M' => sum + 3,
+        _ => sum,
     };
     let letters = if matches!(prefix, b'S' | b'T') {
         CITIZEN
@@ -79,5 +80,5 @@ fn is_nric(candidate: &[u8]) -> bool {
 }
 
 static NRIC: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)\b[STFG][0-9]{7}[A-Z]\b").expect("the NRIC pattern is valid")
+    Regex::new(r"(?i)\b[STFGM][0-9]{7}[A-Z]\b").expect("the NRIC pattern is valid")
 });
