@@ -21,5 +21,7 @@ fn main() {
     assert_eq!(redact("version 4.8.0.1"), "version <IP_ADDRESS>");
     // An IPv6 address with no digit, and the unspecified address, are left alone.
     assert_eq!(redact("dead::beef and ::"), "dead::beef and ::");
+    // A word with digits before a colon is not a header label.
+    assert_eq!(redact("text2001:db8::1"), "text2001:db8::1");
     // ANCHOR_END: limits
 }

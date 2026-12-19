@@ -15,7 +15,8 @@ use crate::{AnalysisContext, Detector, EntityType, Finding, Span};
 ///
 /// This follows Presidio except where it would change ordinary text or leak part of an address:
 /// the unspecified address `::` is left alone, and so is a longer dotted number such as
-/// `1.2.3.4.5`.
+/// `1.2.3.4.5`. A label before an IPv6 address, such as `IPv6:` or `addr:`, is skipped; a word
+/// such as `text2001:` is not a label.
 ///
 /// A version number with four parts, such as `4.8.0.1`, reads the same as an IPv4 address and is
 /// found too.
@@ -102,17 +103,24 @@ fn after_prefix(text: &str, end: usize, bits: u8) -> usize {
 
 /// `token` without a label such as the `IPv6:` of a mail header or the `addr:` of a log line.
 ///
-/// A label holds something that isn't a hex digit and ends in one colon, so the first group of an
-/// address is never taken for one, and neither is the start of a path such as `Self::add2`.
+/// A label is alphabetic (or `IPv4`/`IPv6`) and isn't a hex group, so the first group of an
+/// address is never taken for one, nor is the start of a path such as `Self::add2` or a word with
+/// digits such as `text2001:`.
 fn without_label(token: &str) -> &str {
     match token.split_once(':') {
-        Some((label, rest))
-            if !rest.starts_with(':') && label.bytes().any(|byte| !byte.is_ascii_hexdigit()) =>
-        {
-            rest
-        }
+        Some((label, rest)) if !rest.starts_with(':') && is_label(label) => rest,
         _ => token,
     }
+}
+
+/// Whether `label` names an address the way a header or log line can.
+fn is_label(label: &str) -> bool {
+    if label.is_empty() || !label.bytes().any(|byte| !byte.is_ascii_hexdigit()) {
+        return false;
+    }
+    label.bytes().all(|byte| byte.is_ascii_alphabetic())
+        || label.eq_ignore_ascii_case("ipv4")
+        || label.eq_ignore_ascii_case("ipv6")
 }
 
 /// The IPv6 address at the start of `token`, without any punctuation that follows it.
