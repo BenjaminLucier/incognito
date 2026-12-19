@@ -5,6 +5,12 @@ All notable changes to this project are documented here. The format is based on
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.0.18](https://github.com/BenjaminLucier/incognito/compare/v0.0.17...v0.0.18) - 2026-12-19
+
+### Fixed
+
+- Tighten IPv6 labels and support Singapore M FINs ([#52](https://github.com/BenjaminLucier/incognito/pull/52))
+
 ## [0.0.17](https://github.com/BenjaminLucier/incognito/compare/v0.0.16...v0.0.17) - 2026-12-19
 
 ### Added
