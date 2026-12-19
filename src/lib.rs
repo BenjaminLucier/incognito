@@ -41,8 +41,8 @@ pub use detector::Detector;
 pub use detectors::PhoneNumber;
 pub use detectors::{
     AuAbn, AuAcn, AuMedicare, AuTfn, CreditCard, Crypto, EmailAddress, EsNie, EsNif,
-    FiPersonalIdentityCode, Iban, InAadhaar, IpAddress, ItFiscalCode, MacAddress, PlPesel, UkNhs,
-    Url, UsSsn, Uuid,
+    FiPersonalIdentityCode, Iban, InAadhaar, IpAddress, ItFiscalCode, MacAddress, PlPesel,
+    SePersonnummer, UkNhs, Url, UsSsn, Uuid,
 };
 pub use engine::Engine;
 pub use entity::EntityType;

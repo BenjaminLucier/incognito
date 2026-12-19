@@ -18,6 +18,7 @@ mod mac_address;
 #[cfg(feature = "phone")]
 mod phone_number;
 mod pl_pesel;
+mod se_personnummer;
 mod uk_nhs;
 mod url;
 mod us_ssn;
@@ -41,6 +42,7 @@ pub use mac_address::MacAddress;
 #[cfg(feature = "phone")]
 pub use phone_number::PhoneNumber;
 pub use pl_pesel::PlPesel;
+pub use se_personnummer::SePersonnummer;
 pub use uk_nhs::UkNhs;
 pub use url::Url;
 pub use us_ssn::UsSsn;

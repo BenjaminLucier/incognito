@@ -3,7 +3,7 @@
 use incognito::{
     AuAbn, AuAcn, AuMedicare, AuTfn, CreditCard, Crypto, Detector, EmailAddress, EntityType, EsNie,
     EsNif, FiPersonalIdentityCode, Finding, Iban, InAadhaar, IpAddress, ItFiscalCode, MacAddress,
-    PlPesel, UkNhs, Url, UsSsn, Uuid,
+    PlPesel, SePersonnummer, UkNhs, Url, UsSsn, Uuid,
 };
 
 #[test]
@@ -914,6 +914,58 @@ fn does_not_find_things_that_are_not_finnish_personal_identity_codes() {
     ] {
         assert_eq!(
             found(&FiPersonalIdentityCode::new(), text),
+            Vec::<&str>::new(),
+            "{text}"
+        );
+    }
+}
+
+#[test]
+fn finds_swedish_personal_identity_numbers() {
+    for (text, number) in [
+        // These are from Presidio's tests.
+        ("189004119807", "189004119807"),
+        (
+            "My personal identity code is: 189110089811. Thank you.",
+            "189110089811",
+        ),
+        ("191005059801", "191005059801"),
+        ("198712202384", "198712202384"),
+        ("871220-2384", "871220-2384"),
+        ("199109242397 är mitt pnr.", "199109242397"),
+        ("19910924-2397 är mitt pnr.", "19910924-2397"),
+        ("199201232387", "199201232387"),
+        ("Here's my personnummer 200109022392.", "200109022392"),
+        ("20110925-2385", "20110925-2385"),
+    ] {
+        let findings = SePersonnummer::new().detect(text);
+        assert_eq!(findings.len(), 1, "{text}");
+        assert_eq!(findings[0].span.text(text), number);
+        assert_eq!(findings[0].entity, EntityType::SE_PERSONNUMMER);
+    }
+}
+
+#[test]
+fn does_not_find_things_that_are_not_swedish_personal_identity_numbers() {
+    for text in [
+        // The Luhn check is wrong.
+        "871220-2385",
+        "198712202385",
+        // Not a date.
+        "871320-2384",
+        "870020-2384",
+        "198702302380",
+        // Not a century.
+        "211220202384",
+        // Written together, with ten digits.
+        "8712202384",
+        "9201232387",
+        // Too long or short.
+        "871220-23844",
+        "871220-238",
+    ] {
+        assert_eq!(
+            found(&SePersonnummer::new(), text),
             Vec::<&str>::new(),
             "{text}"
         );
