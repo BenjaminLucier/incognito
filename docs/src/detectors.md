@@ -20,6 +20,7 @@
 | `AU_MEDICARE` | Australian Medicare card numbers | 4-5-1 groups, check digit | [Australian Medicare numbers](detectors/au-medicare.md) |
 | `FI_PERSONAL_IDENTITY_CODE` | Finnish personal identity codes (henkilötunnus) | date, mod 31 check character | [Finnish personal identity codes](detectors/fi-personal-identity-code.md) |
 | `SE_PERSONNUMMER` | Swedish personal identity numbers (personnummer) | date, Luhn | [Swedish personal identity numbers](detectors/se-personnummer.md) |
+| `KR_RRN` | Korean resident registration numbers (RRN) | date, region, check digit | [Korean resident registration numbers](detectors/kr-rrn.md) |
 | `PHONE_NUMBER` | telephone numbers | libphonenumber rules for the country | [Phone numbers](detectors/phone-number.md) |
 | `UUID` | universally unique identifiers | shape, version, variant | [UUIDs](detectors/uuid.md) |
 | `URL` | web addresses | scheme and host, or `www.` and a domain | [URLs](detectors/url.md) |

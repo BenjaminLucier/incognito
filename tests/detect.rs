@@ -2,8 +2,8 @@
 
 use incognito::{
     AuAbn, AuAcn, AuMedicare, AuTfn, CreditCard, Crypto, Detector, EmailAddress, EntityType, EsNie,
-    EsNif, FiPersonalIdentityCode, Finding, Iban, InAadhaar, IpAddress, ItFiscalCode, MacAddress,
-    PlPesel, SePersonnummer, UkNhs, Url, UsSsn, Uuid,
+    EsNif, FiPersonalIdentityCode, Finding, Iban, InAadhaar, IpAddress, ItFiscalCode, KrRrn,
+    MacAddress, PlPesel, SePersonnummer, UkNhs, Url, UsSsn, Uuid,
 };
 
 #[test]
@@ -969,6 +969,43 @@ fn does_not_find_things_that_are_not_swedish_personal_identity_numbers() {
             Vec::<&str>::new(),
             "{text}"
         );
+    }
+}
+
+#[test]
+fn finds_korean_resident_registration_numbers() {
+    for (text, number) in [
+        // These are from Presidio's tests.
+        ("960121-1021413", "960121-1021413"),
+        ("9601211021413", "9601211021413"),
+        ("050912-2000019", "050912-2000019"),
+        ("0509122000019", "0509122000019"),
+        ("His RRN is 9601211021413", "9601211021413"),
+    ] {
+        let findings = KrRrn::new().detect(text);
+        assert_eq!(findings.len(), 1, "{text}");
+        assert_eq!(findings[0].span.text(text), number);
+        assert_eq!(findings[0].entity, EntityType::KR_RRN);
+    }
+}
+
+#[test]
+fn does_not_find_things_that_are_not_korean_resident_registration_numbers() {
+    for text in [
+        // The check digit is wrong: Presidio reports these at a lower score.
+        "960121-1234567",
+        "9601211234567",
+        "000505-3637892",
+        // These are from Presidio's tests.
+        "001332-1234567",
+        "960121+1021413",
+        "960111-10214131",
+        "960303-0021413",
+        "760413-5212134",
+        "000402-6214431",
+        "051102-9234110",
+    ] {
+        assert_eq!(found(&KrRrn::new(), text), Vec::<&str>::new(), "{text}");
     }
 }
 

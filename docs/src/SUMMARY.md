@@ -26,6 +26,7 @@
   - [Australian Medicare numbers](detectors/au-medicare.md)
   - [Finnish personal identity codes](detectors/fi-personal-identity-code.md)
   - [Swedish personal identity numbers](detectors/se-personnummer.md)
+  - [Korean resident registration numbers](detectors/kr-rrn.md)
   - [Phone numbers](detectors/phone-number.md)
   - [UUIDs](detectors/uuid.md)
   - [URLs](detectors/url.md)

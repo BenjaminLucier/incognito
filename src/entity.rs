@@ -52,6 +52,8 @@ impl EntityType {
     pub const FI_PERSONAL_IDENTITY_CODE: Self = Self(Cow::Borrowed("FI_PERSONAL_IDENTITY_CODE"));
     /// A Swedish personal identity number, found by [`SePersonnummer`](crate::SePersonnummer).
     pub const SE_PERSONNUMMER: Self = Self(Cow::Borrowed("SE_PERSONNUMMER"));
+    /// A Korean resident registration number, found by [`KrRrn`](crate::KrRrn).
+    pub const KR_RRN: Self = Self(Cow::Borrowed("KR_RRN"));
     /// A cryptocurrency address, found by [`Crypto`](crate::Crypto).
     pub const CRYPTO: Self = Self(Cow::Borrowed("CRYPTO"));
     /// A URL, found by [`Url`](crate::Url).
