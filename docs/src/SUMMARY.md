@@ -28,6 +28,7 @@
   - [Swedish personal identity numbers](detectors/se-personnummer.md)
   - [Korean resident registration numbers](detectors/kr-rrn.md)
   - [Singapore NRIC and FIN numbers](detectors/sg-nric-fin.md)
+  - [Korean business registration numbers](detectors/kr-brn.md)
   - [Phone numbers](detectors/phone-number.md)
   - [UUIDs](detectors/uuid.md)
   - [URLs](detectors/url.md)
