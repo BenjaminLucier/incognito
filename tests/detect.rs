@@ -3,7 +3,7 @@
 use incognito::{
     AuAbn, AuAcn, AuMedicare, AuTfn, CreditCard, Crypto, Detector, EmailAddress, EntityType, EsNie,
     EsNif, FiPersonalIdentityCode, Finding, Iban, InAadhaar, IpAddress, ItFiscalCode, KrRrn,
-    MacAddress, PlPesel, SePersonnummer, UkNhs, Url, UsSsn, Uuid,
+    MacAddress, PlPesel, SePersonnummer, SgNricFin, UkNhs, Url, UsSsn, Uuid,
 };
 
 #[test]
@@ -1006,6 +1006,43 @@ fn does_not_find_things_that_are_not_korean_resident_registration_numbers() {
         "051102-9234110",
     ] {
         assert_eq!(found(&KrRrn::new(), text), Vec::<&str>::new(), "{text}");
+    }
+}
+
+#[test]
+fn finds_singapore_nric_and_fin_numbers() {
+    for (text, number) in [
+        // These are from Presidio's tests.
+        ("S2740116C", "S2740116C"),
+        ("F2346401L", "F2346401L"),
+        ("NRIC S2740116C was processed", "S2740116C"),
+        ("s2740116c", "s2740116c"),
+        // The check letters for T and G.
+        ("T1234567J", "T1234567J"),
+        ("G1122144R", "G1122144R"),
+    ] {
+        let findings = SgNricFin::new().detect(text);
+        assert_eq!(findings.len(), 1, "{text}");
+        assert_eq!(findings[0].span.text(text), number);
+        assert_eq!(findings[0].entity, EntityType::SG_NRIC_FIN);
+    }
+}
+
+#[test]
+fn does_not_find_things_that_are_not_singapore_nric_or_fin_numbers() {
+    for text in [
+        // The check letter is wrong. Presidio reports the first two.
+        "T1234567Z",
+        "G1122144L",
+        "S2740116D",
+        // Not S, T, F or G.
+        "A1234567Z",
+        "B1234567Z",
+        // Too short.
+        "PA12348L",
+        "",
+    ] {
+        assert_eq!(found(&SgNricFin::new(), text), Vec::<&str>::new(), "{text}");
     }
 }
 
