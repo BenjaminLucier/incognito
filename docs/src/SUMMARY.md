@@ -29,6 +29,7 @@
   - [Korean resident registration numbers](detectors/kr-rrn.md)
   - [Singapore NRIC and FIN numbers](detectors/sg-nric-fin.md)
   - [Korean business registration numbers](detectors/kr-brn.md)
+  - [German VAT IDs](detectors/de-vat-id.md)
   - [Phone numbers](detectors/phone-number.md)
   - [UUIDs](detectors/uuid.md)
   - [URLs](detectors/url.md)
