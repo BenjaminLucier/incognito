@@ -2,7 +2,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use crate::{Detector, EntityType, Finding, Span};
+use crate::{AnalysisContext, Detector, EntityType, Finding, Span};
 
 /// Finds Spanish foreigner identity numbers (NIE), such as `X9613851N`.
 ///
@@ -13,7 +13,8 @@ use crate::{Detector, EntityType, Finding, Span};
 /// ```
 /// use incognito::{Detector, EntityType, EsNie};
 ///
-/// let findings = EsNie::new().detect("NIE X9613851N on file.");
+/// let context = incognito::AnalysisContext::new("NIE X9613851N on file.");
+/// let findings = EsNie::new().detect(&context);
 /// assert_eq!(findings.len(), 1);
 /// assert_eq!(findings[0].entity, EntityType::ES_NIE);
 /// ```
@@ -33,7 +34,8 @@ impl Detector for EsNie {
         "es_nie"
     }
 
-    fn detect(&self, text: &str) -> Vec<Finding> {
+    fn detect(&self, context: &AnalysisContext<'_>) -> Vec<Finding> {
+        let text = context.text();
         NIE.find_iter(text)
             .filter(|found| is_nie(found.as_str()))
             .map(|found| {

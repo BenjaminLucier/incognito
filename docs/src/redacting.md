@@ -35,4 +35,4 @@ Two detectors can claim the same characters. The finding with the higher score w
 longer one, then the one whose detector was added first. A finding is kept or dropped whole. Spans
 that are empty, past the end of the text or inside a character are ignored.
 
-Every built-in detector scores 1.0, so between them the longer finding wins.
+Most built-in detectors score 1.0; the phone number detector scores lower (0.4, or 0.45 with a phone context word in the same sentence). Between equal scores the longer finding wins.

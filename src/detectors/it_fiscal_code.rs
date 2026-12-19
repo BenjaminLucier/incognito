@@ -2,7 +2,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use crate::{Detector, EntityType, Finding, Span};
+use crate::{AnalysisContext, Detector, EntityType, Finding, Span};
 
 /// Finds Italian fiscal codes (*codice fiscale*), such as `RSSMRA85T10A562S`.
 ///
@@ -15,7 +15,8 @@ use crate::{Detector, EntityType, Finding, Span};
 /// ```
 /// use incognito::{Detector, EntityType, ItFiscalCode};
 ///
-/// let findings = ItFiscalCode::new().detect("Codice fiscale RSSMRA85T10A562S.");
+/// let context = incognito::AnalysisContext::new("Codice fiscale RSSMRA85T10A562S.");
+/// let findings = ItFiscalCode::new().detect(&context);
 /// assert_eq!(findings.len(), 1);
 /// assert_eq!(findings[0].entity, EntityType::IT_FISCAL_CODE);
 /// ```
@@ -35,7 +36,8 @@ impl Detector for ItFiscalCode {
         "it_fiscal_code"
     }
 
-    fn detect(&self, text: &str) -> Vec<Finding> {
+    fn detect(&self, context: &AnalysisContext<'_>) -> Vec<Finding> {
+        let text = context.text();
         FISCAL_CODE
             .find_iter(text)
             .filter(|found| is_fiscal_code(found.as_str().as_bytes()))

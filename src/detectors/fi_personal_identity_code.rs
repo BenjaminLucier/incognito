@@ -3,7 +3,7 @@ use std::sync::LazyLock;
 use regex::Regex;
 
 use crate::calendar::days_in;
-use crate::{Detector, EntityType, Finding, Span};
+use crate::{AnalysisContext, Detector, EntityType, Finding, Span};
 
 /// Finds Finnish personal identity codes (*henkilötunnus*), such as `010594Y9032`.
 ///
@@ -15,7 +15,8 @@ use crate::{Detector, EntityType, Finding, Span};
 /// ```
 /// use incognito::{Detector, EntityType, FiPersonalIdentityCode};
 ///
-/// let findings = FiPersonalIdentityCode::new().detect("Hetu 010594Y9032 on file.");
+/// let context = incognito::AnalysisContext::new("Hetu 010594Y9032 on file.");
+/// let findings = FiPersonalIdentityCode::new().detect(&context);
 /// assert_eq!(findings.len(), 1);
 /// assert_eq!(findings[0].entity, EntityType::FI_PERSONAL_IDENTITY_CODE);
 /// ```
@@ -35,7 +36,8 @@ impl Detector for FiPersonalIdentityCode {
         "fi_personal_identity_code"
     }
 
-    fn detect(&self, text: &str) -> Vec<Finding> {
+    fn detect(&self, context: &AnalysisContext<'_>) -> Vec<Finding> {
+        let text = context.text();
         CODE.find_iter(text)
             .filter(|found| is_code(&found.as_str().to_ascii_uppercase()))
             .map(|found| {

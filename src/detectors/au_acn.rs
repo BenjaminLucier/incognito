@@ -2,7 +2,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use crate::{Detector, EntityType, Finding, Span};
+use crate::{AnalysisContext, Detector, EntityType, Finding, Span};
 
 /// The score of an ACN: nine digits in this shape pass the check one time in ten.
 const SCORE: f32 = 0.5;
@@ -16,7 +16,8 @@ const SCORE: f32 = 0.5;
 /// ```
 /// use incognito::{AuAcn, Detector, EntityType};
 ///
-/// let findings = AuAcn::new().detect("ACN 005 499 981 on file.");
+/// let context = incognito::AnalysisContext::new("ACN 005 499 981 on file.");
+/// let findings = AuAcn::new().detect(&context);
 /// assert_eq!(findings.len(), 1);
 /// assert_eq!(findings[0].entity, EntityType::AU_ACN);
 /// ```
@@ -36,7 +37,8 @@ impl Detector for AuAcn {
         "au_acn"
     }
 
-    fn detect(&self, text: &str) -> Vec<Finding> {
+    fn detect(&self, context: &AnalysisContext<'_>) -> Vec<Finding> {
+        let text = context.text();
         ACN.find_iter(text)
             .filter(|found| is_acn(found.as_str().as_bytes()))
             .map(|found| {

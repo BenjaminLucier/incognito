@@ -2,7 +2,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use crate::{Detector, EntityType, Finding, Span};
+use crate::{AnalysisContext, Detector, EntityType, Finding, Span};
 
 /// The score of a Medicare number: ten digits in this shape pass the check one time in ten.
 const SCORE: f32 = 0.5;
@@ -16,7 +16,8 @@ const SCORE: f32 = 0.5;
 /// ```
 /// use incognito::{AuMedicare, Detector, EntityType};
 ///
-/// let findings = AuMedicare::new().detect("Medicare 2123 45670 1 on file.");
+/// let context = incognito::AnalysisContext::new("Medicare 2123 45670 1 on file.");
+/// let findings = AuMedicare::new().detect(&context);
 /// assert_eq!(findings.len(), 1);
 /// assert_eq!(findings[0].entity, EntityType::AU_MEDICARE);
 /// ```
@@ -36,7 +37,8 @@ impl Detector for AuMedicare {
         "au_medicare"
     }
 
-    fn detect(&self, text: &str) -> Vec<Finding> {
+    fn detect(&self, context: &AnalysisContext<'_>) -> Vec<Finding> {
+        let text = context.text();
         MEDICARE
             .find_iter(text)
             .filter(|found| is_medicare(found.as_str().as_bytes()))

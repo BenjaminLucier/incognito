@@ -2,7 +2,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use crate::{Detector, EntityType, Finding, Span};
+use crate::{AnalysisContext, Detector, EntityType, Finding, Span};
 
 mod sha256;
 
@@ -17,7 +17,8 @@ use sha256::sha256;
 /// use incognito::{Crypto, Detector, EntityType};
 ///
 /// let text = "Pay 16Yeky6GMjeNkAiNcBY7ZhrLoMSgg1BoyZ today.";
-/// let findings = Crypto::new().detect(text);
+/// let context = incognito::AnalysisContext::new(text);
+/// let findings = Crypto::new().detect(&context);
 /// assert_eq!(findings.len(), 1);
 /// assert_eq!(findings[0].entity, EntityType::CRYPTO);
 /// ```
@@ -37,7 +38,8 @@ impl Detector for Crypto {
         "crypto"
     }
 
-    fn detect(&self, text: &str) -> Vec<Finding> {
+    fn detect(&self, context: &AnalysisContext<'_>) -> Vec<Finding> {
+        let text = context.text();
         CANDIDATE
             .find_iter(text)
             .filter(|found| is_address(found.as_str()))

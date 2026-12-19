@@ -2,7 +2,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use crate::{Detector, EntityType, Finding, Span};
+use crate::{AnalysisContext, Detector, EntityType, Finding, Span};
 
 /// The score of a BRN: ten digits in this shape pass the check one time in ten.
 const SCORE: f32 = 0.5;
@@ -16,7 +16,8 @@ const SCORE: f32 = 0.5;
 /// ```
 /// use incognito::{Detector, EntityType, KrBrn};
 ///
-/// let findings = KrBrn::new().detect("BRN 104-86-56659 on file.");
+/// let context = incognito::AnalysisContext::new("BRN 104-86-56659 on file.");
+/// let findings = KrBrn::new().detect(&context);
 /// assert_eq!(findings.len(), 1);
 /// assert_eq!(findings[0].entity, EntityType::KR_BRN);
 /// ```
@@ -36,7 +37,8 @@ impl Detector for KrBrn {
         "kr_brn"
     }
 
-    fn detect(&self, text: &str) -> Vec<Finding> {
+    fn detect(&self, context: &AnalysisContext<'_>) -> Vec<Finding> {
+        let text = context.text();
         BRN.find_iter(text)
             .filter(|found| is_brn(found.as_str().as_bytes()) && !in_a_chain(text, found.range()))
             .map(|found| {

@@ -45,6 +45,7 @@
 # Architecture
 
 - [Design](design.md)
+- [Context and detector passes](context.md)
 
 # Contributing
 

@@ -2,7 +2,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use crate::{Detector, EntityType, Finding, Span};
+use crate::{AnalysisContext, Detector, EntityType, Finding, Span};
 
 /// Finds MAC addresses such as `00:1A:2B:3C:4D:5E`.
 ///
@@ -13,7 +13,8 @@ use crate::{Detector, EntityType, Finding, Span};
 /// ```
 /// use incognito::{Detector, EntityType, MacAddress};
 ///
-/// let findings = MacAddress::new().detect("Device 00:1A:2B:3C:4D:5E joined.");
+/// let context = incognito::AnalysisContext::new("Device 00:1A:2B:3C:4D:5E joined.");
+/// let findings = MacAddress::new().detect(&context);
 /// assert_eq!(findings.len(), 1);
 /// assert_eq!(findings[0].entity, EntityType::MAC_ADDRESS);
 /// ```
@@ -33,7 +34,8 @@ impl Detector for MacAddress {
         "mac_address"
     }
 
-    fn detect(&self, text: &str) -> Vec<Finding> {
+    fn detect(&self, context: &AnalysisContext<'_>) -> Vec<Finding> {
+        let text = context.text();
         MAC.find_iter(text)
             .filter(|found| is_address(found.as_str()) && !in_a_chain(text, found.range()))
             .map(|found| {

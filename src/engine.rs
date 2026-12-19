@@ -1,16 +1,23 @@
 #[cfg(feature = "phone")]
 use crate::PhoneNumber;
 use crate::{
-    AuAbn, AuAcn, AuMedicare, AuTfn, CreditCard, Crypto, DeVatId, Detector, EmailAddress, EsNie,
-    EsNif, FiPersonalIdentityCode, Finding, Iban, InAadhaar, InGstin, IpAddress, ItFiscalCode,
-    ItVatCode, KrBrn, KrRrn, MacAddress, PlPesel, SePersonnummer, SgNricFin, Strategy, UkNhs, Url,
-    UsSsn, Uuid, redact,
+    AnalysisContext, AuAbn, AuAcn, AuMedicare, AuTfn, ContextBuilder, ContextProvider, CreditCard,
+    Crypto, DeVatId, Detector, DocumentContext, EmailAddress, EsNie, EsNif, Extensions,
+    FiPersonalIdentityCode, Finding, Iban, InAadhaar, InGstin, IpAddress, ItFiscalCode, ItVatCode,
+    KrBrn, KrRrn, MacAddress, PlPesel, SePersonnummer, SgNricFin, Strategy, UkNhs, Url, UsSsn,
+    Uuid, redact,
 };
 
 /// A set of [`Detector`]s that finds personal data in text.
 ///
 /// [`Engine::new`] comes with the built-in detectors. Add your own with
 /// [`Engine::with_detector`], or start from [`Engine::empty`].
+///
+/// The engine builds a shared [`AnalysisContext`] once per document. Primary detectors run in a
+/// parallel first pass (see [`Engine::with_parallel`]) and see no prior findings; each contextual
+/// detector added with [`Engine::with_contextual_detector`] runs afterwards in registration order
+/// and sees the findings accumulated before it. Context providers registered with
+/// [`Engine::with_context_provider`] fill optional typed extensions before any detector runs.
 ///
 /// ```
 /// use incognito::{Engine, Strategy};
@@ -22,7 +29,10 @@ use crate::{
 /// );
 /// ```
 pub struct Engine {
+    context_providers: Vec<Box<dyn ContextProvider>>,
     detectors: Vec<Box<dyn Detector>>,
+    contextual_detectors: Vec<Box<dyn Detector>>,
+    parallel: bool,
 }
 
 impl Engine {
@@ -30,69 +40,146 @@ impl Engine {
     /// `phone` feature.
     #[must_use]
     pub fn new() -> Self {
-        Self {
-            detectors: vec![
-                Box::new(EmailAddress::new()),
-                Box::new(CreditCard::new()),
-                Box::new(Iban::new()),
-                Box::new(IpAddress::new()),
-                Box::new(MacAddress::new()),
-                Box::new(UsSsn::new()),
-                Box::new(InGstin::new()),
-                Box::new(ItVatCode::new()),
-                Box::new(DeVatId::new()),
-                Box::new(KrBrn::new()),
-                Box::new(SgNricFin::new()),
-                Box::new(KrRrn::new()),
-                Box::new(SePersonnummer::new()),
-                Box::new(FiPersonalIdentityCode::new()),
-                Box::new(AuMedicare::new()),
-                Box::new(AuTfn::new()),
-                Box::new(AuAcn::new()),
-                Box::new(AuAbn::new()),
-                Box::new(EsNie::new()),
-                Box::new(UkNhs::new()),
-                Box::new(EsNif::new()),
-                Box::new(PlPesel::new()),
-                Box::new(ItFiscalCode::new()),
-                Box::new(InAadhaar::new()),
-                Box::new(Uuid::new()),
-                Box::new(Url::new()),
-                Box::new(Crypto::new()),
-                #[cfg(feature = "phone")]
-                Box::new(PhoneNumber::new()),
-            ],
-        }
+        Self::empty()
+            .with_detector(EmailAddress::new())
+            .with_detector(CreditCard::new())
+            .with_detector(Iban::new())
+            .with_detector(IpAddress::new())
+            .with_detector(MacAddress::new())
+            .with_detector(UsSsn::new())
+            .with_detector(InGstin::new())
+            .with_detector(ItVatCode::new())
+            .with_detector(DeVatId::new())
+            .with_detector(KrBrn::new())
+            .with_detector(SgNricFin::new())
+            .with_detector(KrRrn::new())
+            .with_detector(SePersonnummer::new())
+            .with_detector(FiPersonalIdentityCode::new())
+            .with_detector(AuMedicare::new())
+            .with_detector(AuTfn::new())
+            .with_detector(AuAcn::new())
+            .with_detector(AuAbn::new())
+            .with_detector(EsNie::new())
+            .with_detector(UkNhs::new())
+            .with_detector(EsNif::new())
+            .with_detector(PlPesel::new())
+            .with_detector(ItFiscalCode::new())
+            .with_detector(InAadhaar::new())
+            .with_detector(Uuid::new())
+            .with_detector(Url::new())
+            .with_detector(Crypto::new())
+            .with_phone_detector()
     }
 
     /// An engine with no detectors.
     #[must_use]
     pub fn empty() -> Self {
         Self {
+            context_providers: Vec::new(),
             detectors: Vec::new(),
+            contextual_detectors: Vec::new(),
+            parallel: true,
         }
     }
 
-    /// Add `detector` to the engine.
+    #[cfg(feature = "phone")]
+    fn with_phone_detector(self) -> Self {
+        self.with_detector(PhoneNumber::new())
+    }
+
+    #[cfg(not(feature = "phone"))]
+    const fn with_phone_detector(self) -> Self {
+        self
+    }
+
+    /// Add a primary detector, run in the parallel first pass.
     #[must_use]
     pub fn with_detector(mut self, detector: impl Detector + 'static) -> Self {
         self.detectors.push(Box::new(detector));
         self
     }
 
+    /// Add a contextual detector that runs after the primary pass and earlier contextual passes.
+    ///
+    /// Each contextual detector sees all findings produced before it through
+    /// [`AnalysisContext::prior_findings`], and may add refined or new findings. Contextual
+    /// detectors run sequentially in registration order.
+    #[must_use]
+    pub fn with_contextual_detector(mut self, detector: impl Detector + 'static) -> Self {
+        self.contextual_detectors.push(Box::new(detector));
+        self
+    }
+
+    /// Add a [`ContextProvider`] that contributes typed extensions before detectors run.
+    #[must_use]
+    pub fn with_context_provider(mut self, provider: impl ContextProvider + 'static) -> Self {
+        self.context_providers.push(Box::new(provider));
+        self
+    }
+
+    /// Enable or disable parallel execution of the primary detector pass (enabled by default).
+    ///
+    /// Parallel results are assembled in detector registration order, so overlap tie-breaking and
+    /// output order are identical to sequential execution.
+    #[must_use]
+    pub fn with_parallel(mut self, parallel: bool) -> Self {
+        self.parallel = parallel;
+        self
+    }
+
+    fn build_extensions(&self, text: &str, document: &DocumentContext) -> Extensions {
+        let mut extensions = Extensions::new();
+        for provider in &self.context_providers {
+            let mut builder = ContextBuilder::new(text, document, &mut extensions);
+            provider.augment(&mut builder);
+        }
+        extensions
+    }
+
+    fn run_primary(&self, context: &AnalysisContext<'_>) -> Vec<Finding> {
+        if !self.parallel || self.detectors.len() < 2 {
+            return self
+                .detectors
+                .iter()
+                .flat_map(|detector| detector.detect(context))
+                .collect();
+        }
+        std::thread::scope(|scope| {
+            let handles: Vec<_> = self
+                .detectors
+                .iter()
+                .map(|detector| {
+                    let detector = detector.as_ref();
+                    scope.spawn(move || detector.detect(context))
+                })
+                .collect();
+            handles
+                .into_iter()
+                .flat_map(|handle| handle.join().expect("detector thread panicked"))
+                .collect()
+        })
+    }
+
     /// Find personal data in `text`.
     ///
-    /// Runs every detector and resolves overlaps. Among overlapping findings the higher score
-    /// wins, then the longer span, then the one found first. Spans that are empty, out of bounds
-    /// or off UTF-8 character boundaries are dropped. The findings returned are sorted by
-    /// position and never overlap.
+    /// Builds the context, runs context providers, runs the primary detectors (in parallel by
+    /// default), then runs contextual detectors in order, each seeing prior findings. Finally
+    /// resolves overlaps: among overlapping findings the higher score wins, then the longer span,
+    /// then the one found first. Spans that are empty, out of bounds or off UTF-8 character
+    /// boundaries are dropped. The findings returned are sorted by position and never overlap.
     #[must_use]
     pub fn detect(&self, text: &str) -> Vec<Finding> {
-        let findings = self
-            .detectors
-            .iter()
-            .flat_map(|detector| detector.detect(text))
-            .collect();
+        let document = DocumentContext::new(text);
+        let extensions = self.build_extensions(text, &document);
+        let primary_context =
+            AnalysisContext::with_parts(text, document.clone(), extensions.clone(), &[]);
+        let mut findings = self.run_primary(&primary_context);
+        for detector in &self.contextual_detectors {
+            let prior = findings.clone();
+            let context =
+                AnalysisContext::with_parts(text, document.clone(), extensions.clone(), &prior);
+            findings.extend(detector.detect(&context));
+        }
         resolve(findings, text)
     }
 

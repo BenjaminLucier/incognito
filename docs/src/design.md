@@ -3,20 +3,31 @@
 ```mermaid
 flowchart LR
     text --> Engine
-    Engine -->|runs| Detector
-    Detector -->|returns| Finding
-    Finding -->|overlaps resolved| redact
+    Engine -->|builds once| Context[AnalysisContext]
+    Context --> Primary[Primary detectors, parallel]
+    Primary -->|findings| Contextual[Contextual detectors, in order]
+    Contextual --> Findings[Findings]
+    Findings -->|overlaps resolved| redact
     Strategy --> redact
     redact --> output
 ```
 
-The engine runs every detector over the whole text, resolves overlaps and hands the findings to
-`redact`, which copies the text and writes each finding as the strategy says.
+The engine builds one `AnalysisContext` per document (text, precomputed line/sentence/token index,
+typed extensions from context providers, and prior findings for later passes), runs primary
+detectors in parallel, then ordered contextual detectors, resolves overlaps, and hands the findings
+to `redact`. See [Context and detector passes](context.md).
 
 ## Detection and redaction are separate
 
 A finding is plain data, so you can filter or add to the findings between the two steps, and use
 `redact` with findings from somewhere else.
+
+## Context is shared, readable and extensible
+
+Context providers run once before detectors and add typed extensions, so an optional NLP engine or
+gazetteer can plug in later without changing the detector trait. Contextual detectors see earlier
+findings and run in order; primary detectors run in parallel with deterministic result ordering.
+See [Context and detector passes](context.md) for the API and an example.
 
 ## Precision over coverage
 

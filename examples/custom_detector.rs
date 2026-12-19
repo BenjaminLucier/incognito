@@ -1,6 +1,6 @@
 //! A detector of your own beside the built-in ones.
 
-use incognito::{Detector, Engine, EntityType, Finding, Span, Strategy};
+use incognito::{AnalysisContext, Detector, Engine, EntityType, Finding, Span, Strategy};
 
 // ANCHOR: detector
 /// Finds ticket numbers written `TCK-` followed by digits.
@@ -11,7 +11,8 @@ impl Detector for Ticket {
         "ticket"
     }
 
-    fn detect(&self, text: &str) -> Vec<Finding> {
+    fn detect(&self, context: &AnalysisContext<'_>) -> Vec<Finding> {
+        let text = context.text();
         text.match_indices("TCK-")
             .filter_map(|(start, prefix)| {
                 let digits = text[start + prefix.len()..]

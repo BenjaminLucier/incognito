@@ -3,7 +3,7 @@ use std::sync::LazyLock;
 use regex::Regex;
 
 use crate::calendar::days_in;
-use crate::{Detector, EntityType, Finding, Span};
+use crate::{AnalysisContext, Detector, EntityType, Finding, Span};
 
 /// Finds Swedish personal identity numbers (*personnummer*), such as `871220-2384`.
 ///
@@ -15,7 +15,8 @@ use crate::{Detector, EntityType, Finding, Span};
 /// ```
 /// use incognito::{Detector, EntityType, SePersonnummer};
 ///
-/// let findings = SePersonnummer::new().detect("Personnummer 871220-2384 on file.");
+/// let context = incognito::AnalysisContext::new("Personnummer 871220-2384 on file.");
+/// let findings = SePersonnummer::new().detect(&context);
 /// assert_eq!(findings.len(), 1);
 /// assert_eq!(findings[0].entity, EntityType::SE_PERSONNUMMER);
 /// ```
@@ -35,7 +36,8 @@ impl Detector for SePersonnummer {
         "se_personnummer"
     }
 
-    fn detect(&self, text: &str) -> Vec<Finding> {
+    fn detect(&self, context: &AnalysisContext<'_>) -> Vec<Finding> {
+        let text = context.text();
         PERSONNUMMER
             .find_iter(text)
             .filter(|found| is_personnummer(found.as_str().as_bytes()))

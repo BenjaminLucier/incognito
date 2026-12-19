@@ -2,7 +2,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use crate::{Detector, EntityType, Finding, Span};
+use crate::{AnalysisContext, Detector, EntityType, Finding, Span};
 
 /// Finds German VAT identification numbers (*Umsatzsteuer-Identifikationsnummer*), such as
 /// `DE136695976`.
@@ -14,7 +14,8 @@ use crate::{Detector, EntityType, Finding, Span};
 /// ```
 /// use incognito::{DeVatId, Detector, EntityType};
 ///
-/// let findings = DeVatId::new().detect("USt-IdNr. DE136695976 on the invoice.");
+/// let context = incognito::AnalysisContext::new("USt-IdNr. DE136695976 on the invoice.");
+/// let findings = DeVatId::new().detect(&context);
 /// assert_eq!(findings.len(), 1);
 /// assert_eq!(findings[0].entity, EntityType::DE_VAT_ID);
 /// ```
@@ -34,7 +35,8 @@ impl Detector for DeVatId {
         "de_vat_id"
     }
 
-    fn detect(&self, text: &str) -> Vec<Finding> {
+    fn detect(&self, context: &AnalysisContext<'_>) -> Vec<Finding> {
+        let text = context.text();
         VAT_ID
             .find_iter(text)
             .filter(|found| is_vat_id(found.as_str().as_bytes()))

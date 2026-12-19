@@ -3,7 +3,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use crate::{Detector, EntityType, Finding, Span};
+use crate::{AnalysisContext, Detector, EntityType, Finding, Span};
 
 /// Finds IPv4 and IPv6 addresses such as `192.168.0.1` and `2001:db8::1`.
 ///
@@ -23,7 +23,8 @@ use crate::{Detector, EntityType, Finding, Span};
 /// ```
 /// use incognito::{Detector, EntityType, IpAddress};
 ///
-/// let findings = IpAddress::new().detect("Login from 192.168.0.1:8080.");
+/// let context = incognito::AnalysisContext::new("Login from 192.168.0.1:8080.");
+/// let findings = IpAddress::new().detect(&context);
 /// assert_eq!(findings.len(), 1);
 /// assert_eq!(findings[0].entity, EntityType::IP_ADDRESS);
 /// ```
@@ -52,7 +53,8 @@ impl Detector for IpAddress {
         "ip_address"
     }
 
-    fn detect(&self, text: &str) -> Vec<Finding> {
+    fn detect(&self, context: &AnalysisContext<'_>) -> Vec<Finding> {
+        let text = context.text();
         let v4 = V4_TOKEN.find_iter(text).filter_map(|token| {
             let dotted = token.as_str().trim_start_matches('.');
             let start = token.end() - dotted.len();

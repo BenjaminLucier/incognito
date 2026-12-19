@@ -16,8 +16,8 @@
 //! It detects email addresses, payment cards, phone numbers, national identity numbers and more:
 //! the constants of [`EntityType`] name each kind, and the
 //! [book](https://benjaminlucier.github.io/incognito/detectors.html) lists the detectors. Redaction
-//! is one-way. Custom detectors through [`Detector`], and other strategies build on the same
-//! engine.
+//! is one-way. Custom detectors through [`Detector`], context providers through [`ContextProvider`]
+//! and ordered contextual passes build on the same engine.
 //!
 //! # Features
 //!
@@ -27,6 +27,7 @@
 #![cfg_attr(docsrs, feature(doc_cfg))]
 
 mod calendar;
+mod context;
 mod detector;
 mod detectors;
 mod engine;
@@ -35,6 +36,7 @@ mod finding;
 mod redact;
 mod span;
 
+pub use context::{AnalysisContext, ContextBuilder, ContextProvider, DocumentContext, Extensions};
 pub use detector::Detector;
 #[cfg(feature = "phone")]
 #[cfg_attr(docsrs, doc(cfg(feature = "phone")))]
