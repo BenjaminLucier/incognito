@@ -6,7 +6,9 @@
 # User guide
 
 - [Redacting text](redacting.md)
+- [Configuration](configuration.md)
 - [Your own detector](custom-detectors.md)
+- [Embedding models](embedding.md)
 - [Detectors](detectors.md)
   - [Email addresses](detectors/email.md)
   - [Payment cards](detectors/credit-card.md)

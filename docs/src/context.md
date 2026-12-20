@@ -79,3 +79,8 @@ let engine = Engine::empty()
 
 `Engine::with_parallel(false)` forces the primary pass to run sequentially, which is useful for
 debugging or comparing performance. Results are deterministic and identical in either mode.
+
+The optional embedding detector (`--features embedding`) is an ordinary primary-pass detector: it
+reads `context.text()` and returns scored findings. Context providers can run an embedding model
+once and expose its token/entity artifacts as a typed extension when several detectors should
+share one inference pass; see [Embedding models](embedding.md).

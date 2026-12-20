@@ -28,6 +28,18 @@ impl EntityType {
     pub const MAC_ADDRESS: Self = Self(Cow::Borrowed("MAC_ADDRESS"));
     /// A US Social Security number, found by [`UsSsn`](crate::UsSsn).
     pub const US_SSN: Self = Self(Cow::Borrowed("US_SSN"));
+    /// A natural person's name, nickname or handle, found by embedding models.
+    pub const PERSON: Self = Self(Cow::Borrowed("PERSON"));
+    /// A street-level postal address, found by embedding models.
+    pub const ADDRESS: Self = Self(Cow::Borrowed("ADDRESS"));
+    /// A city, region, country or named place tied to a person, found by embedding models.
+    pub const LOCATION: Self = Self(Cow::Borrowed("LOCATION"));
+    /// A personal or sensitive date, found by embedding models.
+    pub const DATE: Self = Self(Cow::Borrowed("DATE"));
+    /// A secret such as a password or unprefixed token, found by embedding models.
+    pub const SECRET: Self = Self(Cow::Borrowed("SECRET"));
+    /// A free-form identifier tied to a person or case, found by embedding models.
+    pub const ID: Self = Self(Cow::Borrowed("ID"));
     /// An Indian Aadhaar number, found by [`InAadhaar`](crate::InAadhaar).
     pub const IN_AADHAAR: Self = Self(Cow::Borrowed("IN_AADHAAR"));
     /// An Italian fiscal code, found by [`ItFiscalCode`](crate::ItFiscalCode).

@@ -2,7 +2,7 @@
 name = "incognito"
 version = "0.0.18"
 edition = "2024"
-rust-version = "1.88"
+rust-version = "1.94"
 description = "Detect and redact personal data in free text: a library and the `incognito` command."
 authors = ["Benjamin Lucier <benjaminlucier@gmail.com>"]
 license = "MIT OR Apache-2.0"
@@ -35,11 +35,35 @@ pkg-fmt = "tgz"
 # the library turns it off (`default-features = false`) and doesn't compile clap or the terminal
 # crates.
 default = ["cli", "phone"]
-cli = ["dep:anstream", "dep:anstyle", "dep:anyhow", "dep:clap"]
+cli = [
+    "config",
+    "dep:anstream",
+    "dep:anstyle",
+    "dep:anyhow",
+    "dep:clap",
+    "dep:etcetera",
+    "dep:figment",
+    "dep:toml",
+]
+# Serde support for AnalysisConfig. Enabled by `cli` for config file/env loading.
+config = ["dep:serde"]
 # Telephone numbers, found with Google's libphonenumber data. On by default, as it adds about 70
 # crates to a build, most of them only while compiling the data; turn it off with the rest of the
 # defaults for the lighter library.
 phone = ["dep:rlibphonenumber"]
+# Optional in-process transformer inference (Candle + Hugging Face tokenizers). Weights are
+# downloaded separately and are not included in the binary or crate. See docs/src/embedding.md.
+embedding = [
+    "dep:anyhow",
+    "dep:candle-core",
+    "dep:candle-nn",
+    "dep:candle-transformers",
+    "dep:etcetera",
+    "dep:serde_json",
+    "dep:sha2",
+    "dep:tokenizers",
+    "dep:ureq",
+]
 
 [[bin]]
 name = "incognito"
@@ -62,9 +86,23 @@ rlibphonenumber = { version = "2.2.21", optional = true }
 anstream = { version = "1.0.0", optional = true }
 anstyle = { version = "1.0.14", optional = true }
 anyhow = { version = "1.0.105", optional = true }
-clap = { version = "4.6.10", features = ["derive"], optional = true }
+clap = { version = "4.6.10", features = ["derive", "env"], optional = true }
+# The `config` feature; `cli` enables it for TOML/environment/flag merging.
+etcetera = { version = "0.11.0", optional = true }
+figment = { version = "0.10.19", features = ["toml", "env"], optional = true }
+serde = { version = "1.0.229", features = ["derive"], optional = true }
+toml = { version = "1.2.1", optional = true }
 
-# docs.rs shows the `phone` feature, and marks what needs it.
+# The `embedding` feature: pure-Rust inference and explicit model downloads.
+candle-core = { version = "0.11.1", optional = true }
+candle-nn = { version = "0.11.1", optional = true }
+candle-transformers = { version = "0.11.1", optional = true }
+serde_json = { version = "1.0.154", optional = true }
+sha2 = { version = "0.10.9", optional = true }
+tokenizers = { version = "0.23.2", default-features = false, features = ["fancy-regex"], optional = true }
+ureq = { version = "3.6.0", default-features = false, features = ["rustls"], optional = true }
+
+# docs.rs builds every feature and marks what needs each one.
 [package.metadata.docs.rs]
 all-features = true
 rustdoc-args = ["--cfg", "docsrs"]

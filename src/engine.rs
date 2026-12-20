@@ -1,11 +1,11 @@
 #[cfg(feature = "phone")]
 use crate::PhoneNumber;
 use crate::{
-    AnalysisContext, AuAbn, AuAcn, AuMedicare, AuTfn, ContextBuilder, ContextProvider, CreditCard,
-    Crypto, DeVatId, Detector, DocumentContext, EmailAddress, EsNie, EsNif, Extensions,
-    FiPersonalIdentityCode, Finding, Iban, InAadhaar, InGstin, IpAddress, ItFiscalCode, ItVatCode,
-    KrBrn, KrRrn, MacAddress, PlPesel, SePersonnummer, SgNricFin, Strategy, UkNhs, Url, UsSsn,
-    Uuid, redact,
+    AnalysisConfig, AnalysisContext, AuAbn, AuAcn, AuMedicare, AuTfn, ContextBuilder,
+    ContextProvider, CreditCard, Crypto, DeVatId, Detector, DocumentContext, EmailAddress, EsNie,
+    EsNif, Extensions, FiPersonalIdentityCode, Finding, Iban, InAadhaar, InGstin, IpAddress,
+    ItFiscalCode, ItVatCode, KrBrn, KrRrn, MacAddress, PlPesel, SePersonnummer, SgNricFin,
+    Strategy, UkNhs, Url, UsSsn, Uuid, redact,
 };
 
 /// A set of [`Detector`]s that finds personal data in text.
@@ -18,6 +18,10 @@ use crate::{
 /// detector added with [`Engine::with_contextual_detector`] runs afterwards in registration order
 /// and sees the findings accumulated before it. Context providers registered with
 /// [`Engine::with_context_provider`] fill optional typed extensions before any detector runs.
+///
+/// [`Engine::with_config`] controls thresholds, detector/entity weights and enabling, and the
+/// semantic operating mode (`high_recall`, `balanced`, `high_precision`). The default is
+/// [`AnalysisConfig::default`] (`balanced`).
 ///
 /// ```
 /// use incognito::{Engine, Strategy};
@@ -33,6 +37,7 @@ pub struct Engine {
     detectors: Vec<Box<dyn Detector>>,
     contextual_detectors: Vec<Box<dyn Detector>>,
     parallel: bool,
+    config: AnalysisConfig,
 }
 
 impl Engine {
@@ -79,6 +84,7 @@ impl Engine {
             detectors: Vec::new(),
             contextual_detectors: Vec::new(),
             parallel: true,
+            config: AnalysisConfig::default(),
         }
     }
 
@@ -127,6 +133,23 @@ impl Engine {
         self
     }
 
+    /// Apply detection thresholds, weights, enables and an operating mode.
+    ///
+    /// The configuration is normalized before use. Call [`AnalysisConfig::validate`] first if the
+    /// configuration came from an untrusted source.
+    #[must_use]
+    pub fn with_config(mut self, mut config: AnalysisConfig) -> Self {
+        config.normalize();
+        self.config = config;
+        self
+    }
+
+    /// The active detection configuration.
+    #[must_use]
+    pub fn config(&self) -> &AnalysisConfig {
+        &self.config
+    }
+
     fn build_extensions(&self, text: &str, document: &DocumentContext) -> Extensions {
         let mut extensions = Extensions::new();
         for provider in &self.context_providers {
@@ -137,11 +160,19 @@ impl Engine {
     }
 
     fn run_primary(&self, context: &AnalysisContext<'_>) -> Vec<Finding> {
+        let config = &self.config;
         if !self.parallel || self.detectors.len() < 2 {
             return self
                 .detectors
                 .iter()
-                .flat_map(|detector| detector.detect(context))
+                .filter(|detector| config.detector_enabled(detector.name()))
+                .flat_map(|detector| {
+                    let name = detector.name();
+                    detector
+                        .detect(context)
+                        .into_iter()
+                        .filter_map(|finding| config.filter_finding(name, finding))
+                })
                 .collect();
         }
         std::thread::scope(|scope| {
@@ -150,7 +181,17 @@ impl Engine {
                 .iter()
                 .map(|detector| {
                     let detector = detector.as_ref();
-                    scope.spawn(move || detector.detect(context))
+                    scope.spawn(move || {
+                        let name = detector.name();
+                        if !config.detector_enabled(name) {
+                            return Vec::new();
+                        }
+                        detector
+                            .detect(context)
+                            .into_iter()
+                            .filter_map(|finding| config.filter_finding(name, finding))
+                            .collect::<Vec<_>>()
+                    })
                 })
                 .collect();
             handles
@@ -164,9 +205,10 @@ impl Engine {
     ///
     /// Builds the context, runs context providers, runs the primary detectors (in parallel by
     /// default), then runs contextual detectors in order, each seeing prior findings. Finally
-    /// resolves overlaps: among overlapping findings the higher score wins, then the longer span,
-    /// then the one found first. Spans that are empty, out of bounds or off UTF-8 character
-    /// boundaries are dropped. The findings returned are sorted by position and never overlap.
+    /// applies the configured thresholds, weights and enables, then resolves overlaps: among
+    /// overlapping findings the higher score wins, then the longer span, then the one found first.
+    /// Spans that are empty, out of bounds or off UTF-8 character boundaries are dropped. The
+    /// findings returned are sorted by position and never overlap.
     #[must_use]
     pub fn detect(&self, text: &str) -> Vec<Finding> {
         let document = DocumentContext::new(text);
@@ -175,10 +217,19 @@ impl Engine {
             AnalysisContext::with_parts(text, document.clone(), extensions.clone(), &[]);
         let mut findings = self.run_primary(&primary_context);
         for detector in &self.contextual_detectors {
+            let name = detector.name();
+            if !self.config.detector_enabled(name) {
+                continue;
+            }
             let prior = findings.clone();
             let context =
                 AnalysisContext::with_parts(text, document.clone(), extensions.clone(), &prior);
-            findings.extend(detector.detect(&context));
+            findings.extend(
+                detector
+                    .detect(&context)
+                    .into_iter()
+                    .filter_map(|finding| self.config.filter_finding(name, finding)),
+            );
         }
         resolve(findings, text)
     }
