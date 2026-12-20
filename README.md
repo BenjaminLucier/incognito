@@ -39,6 +39,17 @@ cargo add incognito --no-default-features
 That leaves out phone numbers too, which come from a `phone` feature that adds about 70 crates.
 Add `--features phone` for them.
 
+Detection settings can be tuned with operating modes (`high_recall`, `balanced`,
+`high_precision`) and per-detector/per-entity thresholds and weights via TOML, `INCOGNITO_*`
+environment variables and flags; see
+[Configuration](https://benjaminlucier.github.io/incognito/configuration.html).
+
+The optional `--features embedding` adds pure-Rust transformer token-classification via Candle and
+Hugging Face tokenizers. Model weights are not included in the binary or crate: download them
+explicitly with `incognito models download <id>` after building with the feature. See
+[Embedding models](https://benjaminlucier.github.io/incognito/embedding.html) for the pinned
+models, cache location, licenses and usage.
+
 One crate is both the library and the command, which is its default `cli` feature. A program that
 only uses the library turns it off and doesn't compile clap or the terminal crates. The library is
 documented on [docs.rs](https://docs.rs/incognito).

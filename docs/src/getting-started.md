@@ -23,6 +23,14 @@ cargo add incognito --no-default-features
 That leaves out phone numbers too, which come from a `phone` feature that adds about 70 crates.
 Add `--features phone` for them.
 
+Detection can be tuned by operating mode, thresholds, detector/entity weights and config files;
+see [Configuration](configuration.md).
+
+For pure-Rust transformer token classification, enable the optional `embedding` feature
+(`--features embedding`); its model weights are downloaded explicitly with
+`incognito models download <id>` and are not included in the binary. See
+[Embedding models](embedding.md).
+
 ## The command
 
 It reads standard input, or a file given as its argument, and writes the redacted text to standard
