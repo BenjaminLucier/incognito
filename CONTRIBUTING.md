@@ -27,7 +27,7 @@ word. Where `incognito` departs from it, say why in the detector's documentation
 
 ## Building
 
-You need Rust 1.89 or later ([rustup](https://rustup.rs)).
+You need Rust 1.94 or later ([rustup](https://rustup.rs)).
 
 ```sh
 cargo build --workspace

@@ -8,7 +8,7 @@ The command, with [Homebrew](https://brew.sh) on macOS and Linux:
 brew install BenjaminLucier/tap/incognito
 ```
 
-Or with Rust 1.89 or later:
+Or with Rust 1.94 or later:
 
 ```sh
 cargo install --locked incognito
