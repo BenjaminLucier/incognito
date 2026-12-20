@@ -2,7 +2,7 @@
 name = "incognito"
 version = "0.0.18"
 edition = "2024"
-rust-version = "1.88"
+rust-version = "1.89"
 description = "Detect and redact personal data in free text: a library and the `incognito` command."
 authors = ["Benjamin Lucier <benjaminlucier@gmail.com>"]
 license = "MIT OR Apache-2.0"

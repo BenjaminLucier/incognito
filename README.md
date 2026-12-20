@@ -23,7 +23,7 @@ type or removes the data, and never modifies anything it did not find.
 brew install BenjaminLucier/tap/incognito
 ```
 
-**With Rust**, from [crates.io](https://crates.io/crates/incognito). Rust 1.88 or later is
+**With Rust**, from [crates.io](https://crates.io/crates/incognito). Rust 1.89 or later is
 needed:
 
 ```sh
