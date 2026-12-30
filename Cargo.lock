@@ -1711,9 +1711,9 @@ dependencies = [
 
 [[package]]
 name = "rlibphonenumber"
-version = "2.2.21"
+version = "2.2.22"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "23d1c2e44862f5462f77e5d525bb859520cf4f74067acbfe0efc322aa7d68757"
+checksum = "cc08f95cd991d29021073d72af201baed32f9c9ab34921d4e719d0162511b6be"
 dependencies = [
  "fast-cat",
  "itoa",
